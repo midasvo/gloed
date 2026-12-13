@@ -1,4 +1,4 @@
-# Household beta checklist
+# Household controls checklist
 
 Record the build commit, Android versions, Home Assistant version and a pass, fail or blocked result for each row. Use demo fixtures first. Agree on the test lamps and time before a live run.
 

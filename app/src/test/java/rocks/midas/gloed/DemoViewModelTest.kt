@@ -1,4 +1,4 @@
-package nl.midasvo.gloed.demo
+package rocks.midas.gloed
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

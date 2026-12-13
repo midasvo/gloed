@@ -8,12 +8,12 @@ Gloed is a prototype of a native Android remote for Home Assistant lights. The g
 
 ## Build and run
 
-Use JDK 21, the Android SDK with platform 37.1, and the committed Gradle 9.9.3 wrapper. Set `ANDROID_HOME` or create an untracked `local.properties` with `sdk.dir=/path/to/sdk`. The app targets API 36 and supports API 26 and later. The provisional application ID and namespace are `nl.midasvo.gloed.demo` so this experiment can be installed separately from a future release.
+Use JDK 21, the Android SDK with platform 37.1, and the committed Gradle 9.9.3 wrapper. Set `ANDROID_HOME` or create an untracked `local.properties` with `sdk.dir=/path/to/sdk`. The app targets API 36 and supports API 26 and later. The stable application ID is `rocks.midas.gloed`. Local debug builds use `rocks.midas.gloed.demo` and install alongside stable builds.
 
 ```sh
 ./gradlew clean lintDebug testDebugUnitTest assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n nl.midasvo.gloed.demo/.MainActivity
+adb shell am start -n rocks.midas.gloed.demo/rocks.midas.gloed.MainActivity
 ```
 
 On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone emulator before installing. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
@@ -49,6 +49,10 @@ These are editable examples. Users choose the targets. If a lamp is offline, the
 
 ## Project
 
-[Household beta](https://github.com/midasvo/gloed/milestone/1) · [Quick access](https://github.com/midasvo/gloed/milestone/2) · [Contributor instructions](AGENTS.md) · [Beta checklist](docs/BETA.md)
+[Household controls](https://github.com/midasvo/gloed/milestone/1) · [Quick access](https://github.com/midasvo/gloed/milestone/2) · [Contributor instructions](AGENTS.md) · [Test checklist](docs/TESTING.md)
 
 Use synthetic device names and data in screenshots, tests and issues. Keep server addresses, tokens and personal details out of Git.
+
+## Obtainium
+
+After the first stable release, add `https://github.com/midasvo/gloed` in Obtainium and leave prereleases disabled. One universal APK per release means no architecture filter is needed. There is no installable release yet. See [release preparation](docs/RELEASE.md).

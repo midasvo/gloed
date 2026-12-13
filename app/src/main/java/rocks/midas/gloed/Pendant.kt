@@ -1,4 +1,4 @@
-package nl.midasvo.gloed.demo
+package rocks.midas.gloed
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio

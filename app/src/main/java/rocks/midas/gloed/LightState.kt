@@ -1,4 +1,4 @@
-package nl.midasvo.gloed.demo
+package rocks.midas.gloed
 
 /** Current state of the demo light. */
 data class LightState(

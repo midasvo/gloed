@@ -1,8 +1,8 @@
 # Delivery plan
 
-## 0.1 · Household beta
+## 0.1 · Household controls
 
-The beta is ready when two people can control their chosen lights independently, understand an offline lamp and return to a predictable lighting preset. Follow the [beta checklist](BETA.md).
+The first milestone is complete when two people can control their chosen lights independently, understand an offline lamp and return to a predictable lighting preset. Follow the [test checklist](TESTING.md).
 
 ### First vertical slice
 
@@ -21,7 +21,7 @@ The beta is ready when two people can control their chosen lights independently,
 | [#5 Select lights and arrange rooms on this phone](https://github.com/midasvo/gloed/issues/5) | #4 |
 | [#6 Build the one-handed lighting screen and dimmer](https://github.com/midasvo/gloed/issues/6) | #4, #5 |
 | [#7 Add warm presets, full brightness and confirmed all-off](https://github.com/midasvo/gloed/issues/7) | #6 |
-| [#8 Validate a two-phone household beta and publish build notes](https://github.com/midasvo/gloed/issues/8) | #2, #7 |
+| [#8 Validate Gloed on two phones and document local test builds](https://github.com/midasvo/gloed/issues/8) | #2, #7 |
 | [#9 Expose favourite lights through Android Device Controls](https://github.com/midasvo/gloed/issues/9) | #8 |
 | [#10 Add a configurable home-screen widget](https://github.com/midasvo/gloed/issues/10) | #8 |
 
@@ -35,8 +35,8 @@ Subscribe before loading the initial snapshot and reconcile buffered events. On 
 
 ## 0.2 · Quick access
 
-After the beta, reuse the control layer for Android Device Controls and launcher widgets (#9 and #10). Test background limits and lock-screen behaviour independently.
+After household testing, reuse the control layer for Android Device Controls and launcher widgets (#9 and #10). Test background limits and lock-screen behaviour independently.
 
 ## Later decisions
 
-Choose the public application ID, supported Android versions, signing process and distribution channel before release. Multi-server support, remote access provisioning and direct Zigbee or MQTT pairing are outside the first two milestones.
+Use the [manual stable release checklist](RELEASE.md) for Obtainium. Multi-server support, remote access provisioning and direct Zigbee or MQTT pairing are outside the first two milestones.

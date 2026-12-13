@@ -4,15 +4,22 @@ plugins {
 }
 
 android {
-    namespace = "nl.midasvo.gloed.demo"
+    namespace = "rocks.midas.gloed"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "nl.midasvo.gloed.demo"
+        applicationId = "rocks.midas.gloed"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-dev"
+        }
     }
 
     buildFeatures {

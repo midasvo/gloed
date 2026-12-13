@@ -1,4 +1,4 @@
-package nl.midasvo.gloed.demo
+package rocks.midas.gloed
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

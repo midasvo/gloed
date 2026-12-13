@@ -1,4 +1,4 @@
-package nl.midasvo.gloed.demo
+package rocks.midas.gloed
 
 /** Synchronous boundary for the local demo light. */
 interface DemoLight {

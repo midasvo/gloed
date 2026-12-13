@@ -5,7 +5,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/GloedTheme">
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name="rocks.midas.gloed.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
