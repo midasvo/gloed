@@ -4,6 +4,37 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LampsTest {
+    @Test fun dashboardReadsExplicitNestedLabelsOnly() {
+        val config = org.json.JSONObject("""{"views":[{"sections":[{"cards":[{"type":"grid","cards":[
+            {"type":"custom:mushroom-light-card","entity":"light.a","name":"Desk"},
+            {"entity":"light.a","name":"Alternative"},
+            {"entity":"light.b","name":"{{ dynamic }}"},
+            {"entity":"sensor.other","name":"Sensor"},
+            {"tap_action":{"entity":"light.c","name":"Action"}},
+            {"entities":[{"entity":"light.d","name":"Door"}]}
+        ]}]}]}]}""")
+        assertEquals(mapOf("light.a" to "Desk", "light.d" to "Door"), dashboardNames(config))
+        assertEquals("custom-test", dashboardPath(org.json.JSONArray("""[
+            {"url_path":"other"}, {"url_path":"custom-test","title":"Mushroom"}]""")))
+        assertNull(dashboardPath(org.json.JSONArray()))
+    }
+
+    @Test fun aliasesFollowEntityIdsAndKeepDuplicateNamesDistinct() {
+        val source = lamps("""[
+            {"entity_id":"light.one","state":"off"},
+            {"entity_id":"light.two","state":"unavailable"},
+            {"entity_id":"light.desk_light","state":"on"}
+        ]""")
+        val labels = mapOf("light.one" to "Hall", "light.two" to "Hall", "light.gone" to "Old")
+        val display = namedLights(source, labels)
+        assertEquals(3, display.map { it.name }.toSet().size)
+        assertTrue(display.any { it.name == "Desk light" })
+        assertEquals("Hall", namedLights(source.filter { it.id == "light.two" }, labels).single().name)
+        val command = Command(display.single { it.state == "off" })
+        assertEquals("light.one", command.body().getString("entity_id"))
+        assertEquals("One", namedLights(source, emptyMap()).single { it.state == "off" }.name)
+    }
+
     @Test fun unknownAndOfflineAreNeverShownAsOff() {
         val all = lamps("""[
             {"entity_id":"light.one","state":"off"},

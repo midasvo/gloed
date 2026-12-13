@@ -15,6 +15,7 @@ import rocks.midas.gloed.R
 internal data class AccountUi(
     val server: String? = null,
     val lamps: List<Lamp> = emptyList(),
+    val names: Map<String, String> = emptyMap(),
     val live: Boolean = false,
     val busy: Boolean = false,
     val waiting: Boolean = false,
@@ -53,9 +54,12 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             while (ui.value.server == host) {
                 try {
                     val token = withContext(Dispatchers.IO) { account.accessToken() } ?: return@launch
-                    liveLights(host, token).collect { lamps ->
+                    liveLights(host, token).collect { update ->
                         if (ui.value.server == host) {
-                            ui.value = ui.value.copy(lamps = lamps, live = true)
+                            ui.value = when (update) {
+                                is Feed.States -> ui.value.copy(lamps = update.lamps, live = true)
+                                is Feed.Names -> ui.value.copy(names = update.labels)
+                            }
                             backoff = 1000L
                         }
                     }
@@ -164,7 +168,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             } else {
                 val latest = ui.value
                 val changed = latest.lamps !== before.lamps && latest.live
-                ui.value = result.copy(live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
+                ui.value = result.copy(names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
                 watch()
             }
         }

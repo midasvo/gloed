@@ -38,6 +38,10 @@ Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for
 - For HTTPS only the server origin and refresh token are persisted, encrypted with a key in Android Keystore and excluded from backup. Access tokens stay in memory. Signing out clears local access first. If remote revocation fails, revoke the session in your Home Assistant profile.
 - For development use the synthetic JVM tests. A real login requires a test account and a browser on the device.
 
+## Light names
+
+Gloed reads explicit light labels from Mushroom, or the only custom dashboard, otherwise Overview. It uses the first static card name per entity, skips templates and disambiguates duplicates. Other lights keep their Home Assistant names with underscores cleaned up. Dashboard access is optional and read-only. Labels are refreshed when the foreground connection opens, held in memory and never used as command targets.
+
 ## Planned household controls
 
 The interface starts in Dutch. Each phone chooses its own rooms and favourite lights. A shared server keeps the actual light state in sync.

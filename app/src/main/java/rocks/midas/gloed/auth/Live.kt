@@ -6,7 +6,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.conflate
 import okhttp3.*
 import org.json.JSONObject
 
@@ -57,7 +56,12 @@ internal class LiveLights {
     }
 }
 
-internal fun liveLights(host: String, token: String) = callbackFlow<List<Lamp>> {
+internal sealed interface Feed {
+    data class States(val lamps: List<Lamp>) : Feed
+    data class Names(val labels: Map<String, String>) : Feed
+}
+
+internal fun liveLights(host: String, token: String) = callbackFlow<Feed> {
     require(origin(host, allowLan = true) == host)
     val updates = LiveLights()
     val socket = client.newWebSocket(Request.Builder().url("$host/api/websocket").build(),
@@ -72,8 +76,16 @@ internal fun liveLights(host: String, token: String) = callbackFlow<List<Lamp>> 
                         "result" -> if (packet.optInt("id") == 1) {
                             check(packet.getBoolean("success"))
                             webSocket.send("""{"id":2,"type":"get_states"}""")
-                        } else updates.accept(packet)?.let { trySend(it) }
-                        "event" -> updates.accept(packet)?.let { trySend(it) }
+                            webSocket.send("""{"id":3,"type":"lovelace/dashboards/list"}""")
+                        } else if (packet.optInt("id") == 3) {
+                            val path = packet.optJSONArray("result")?.let(::dashboardPath)
+                            webSocket.send(JSONObject().put("id", 4).put("type", "lovelace/config")
+                                .put("url_path", path).toString())
+                        } else if (packet.optInt("id") == 4) {
+                            val labels = packet.optJSONObject("result")?.let(::dashboardNames).orEmpty()
+                            if (trySend(Feed.Names(labels)).isFailure) close()
+                        } else updates.accept(packet)?.let { if (trySend(Feed.States(it)).isFailure) close() }
+                        "event" -> updates.accept(packet)?.let { if (trySend(Feed.States(it)).isFailure) close() }
                     }
                 } catch (_: Exception) {
                     close()
@@ -88,4 +100,4 @@ internal fun liveLights(host: String, token: String) = callbackFlow<List<Lamp>> 
         if (!updates.initialized) close()
     }
     awaitClose { timeout.cancel(); socket.cancel() }
-}.conflate()
+}
