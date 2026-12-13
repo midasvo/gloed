@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LampsTest {
+    @Test fun eventsDuringStartupAreKeptAndRemovedLightsDisappear() {
+        val stream = LiveLights()
+        fun event(id: String, state: String) = org.json.JSONObject("""{"type":"event","id":1,
+            "event":{"data":{"entity_id":"$id","new_state":$state}}}""")
+        assertNull(stream.accept(event("light.one", """{"entity_id":"light.one","state":"on"}""")))
+        val first = stream.accept(org.json.JSONObject("""{"type":"result","id":2,"success":true,
+            "result":[{"entity_id":"light.one","state":"off"}]}"""))
+        assertEquals("on", first!!.single().state)
+        assertNull(stream.accept(event("sensor.other", "null")))
+        assertTrue(stream.accept(event("light.one", "null"))!!.isEmpty())
+    }
+
     @Test fun clampToDeviceAndKeepCommandsExplicit() {
         val lamp = lamps("""[{"entity_id":"light.desk","state":"on","attributes":{
             "supported_color_modes":["color_temp"],"brightness":128,

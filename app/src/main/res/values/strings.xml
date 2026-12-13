@@ -36,4 +36,7 @@
     <string name="offline">Offline</string>
     <string name="unknown">Onbekend</string>
     <string name="command_failed">Opdracht niet bevestigd. De lampstatus is opnieuw opgehaald.</string>
+    <string name="pending">Bezig…</string>
+    <string name="live">Live verbonden</string>
+    <string name="reconnecting">Live verbinding herstellen… Laatst bekende stand.</string>
 </resources>

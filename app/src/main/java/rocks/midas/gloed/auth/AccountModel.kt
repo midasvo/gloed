@@ -15,6 +15,7 @@ import rocks.midas.gloed.R
 internal data class AccountUi(
     val server: String? = null,
     val lamps: List<Lamp> = emptyList(),
+    val live: Boolean = false,
     val busy: Boolean = false,
     val waiting: Boolean = false,
     val retry: Boolean = false,
@@ -31,6 +32,47 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
     val state = ui.asStateFlow()
 
     init { restore() }
+
+    private var stream: kotlinx.coroutines.Job? = null
+    private var visible = false
+
+    fun foreground(active: Boolean) {
+        visible = active
+        if (!active) {
+            stream?.cancel()
+            stream = null
+            ui.value = ui.value.copy(live = false)
+        } else watch()
+    }
+
+    private fun watch() {
+        val host = ui.value.server ?: return
+        if (!visible || stream?.isActive == true) return
+        stream = viewModelScope.launch {
+            var backoff = 1000L
+            while (ui.value.server == host) {
+                try {
+                    val token = withContext(Dispatchers.IO) { account.accessToken() } ?: return@launch
+                    liveLights(host, token).collect { lamps ->
+                        if (ui.value.server == host) {
+                            ui.value = ui.value.copy(lamps = lamps, live = true)
+                            backoff = 1000L
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Revoked) {
+                    ui.value = AccountUi(message = R.string.expired)
+                    return@launch
+                } catch (_: Exception) {
+                    // A fresh subscription always obtains a new snapshot, never replays commands.
+                }
+                ui.value = ui.value.copy(live = false)
+                kotlinx.coroutines.delay(backoff)
+                backoff = (backoff * 2).coerceAtMost(30_000L)
+            }
+        }
+    }
 
     private fun snapshot(change: Command? = null): AccountUi {
         val token = account.accessToken() ?: return AccountUi()
@@ -103,9 +145,10 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
 
     private fun work(block: () -> AccountUi) {
         if (ui.value.busy) return
+        val before = ui.value
         ui.value = ui.value.copy(busy = true, message = null)
         viewModelScope.launch {
-            ui.value = try {
+            val result = try {
                 withContext(Dispatchers.IO) { block() }
             } catch (e: CancellationException) {
                 throw e
@@ -113,6 +156,16 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
                 AccountUi(message = R.string.expired)
             } catch (_: Exception) {
                 AccountUi(retry = true, message = R.string.connection_failed)
+            }
+            if (result.server == null) {
+                stream?.cancel()
+                stream = null
+                ui.value = result
+            } else {
+                val latest = ui.value
+                val changed = latest.lamps !== before.lamps && latest.live
+                ui.value = result.copy(live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
+                watch()
             }
         }
     }

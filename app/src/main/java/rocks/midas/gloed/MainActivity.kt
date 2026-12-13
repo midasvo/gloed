@@ -47,6 +47,16 @@ private val white = Color(0xFFFFF1D5)
 class MainActivity : ComponentActivity() {
     private val account by viewModels<AccountModel>()
 
+    override fun onStart() {
+        super.onStart()
+        account.foreground(true)
+    }
+
+    override fun onStop() {
+        account.foreground(false)
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(account::complete)
@@ -80,6 +90,11 @@ class MainActivity : ComponentActivity() {
                                     Text(stringResource(R.string.refresh))
                                 }
                             }
+                            Text(stringResource(when {
+                                session.busy -> R.string.pending
+                                session.live -> R.string.live
+                                else -> R.string.reconnecting
+                            }), color = if (session.live) amber else muted)
                             if (session.busy) LinearProgressIndicator()
                             if (session.lamps.isEmpty()) Text(stringResource(R.string.no_lights))
                             session.lamps.forEach { lamp -> key(lamp.id) {

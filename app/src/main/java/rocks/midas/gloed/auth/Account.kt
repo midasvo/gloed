@@ -26,6 +26,7 @@ internal class Account(
     var server: String? = null
         private set
 
+    @Synchronized
     fun connect(login: Login, code: String) {
         remember(login.server, api.exchange(login.server, code, login.verifier))
     }
@@ -41,6 +42,7 @@ internal class Account(
         expiresAt = clock() + tokens.lifetimeSeconds * 1000
     }
 
+    @Synchronized
     fun accessToken(): String? {
         current?.let { if (clock() < expiresAt - 30_000) return it.access }
         val record = localRecord() ?: return null
@@ -66,6 +68,7 @@ internal class Account(
         vault.clear()
     }
 
+    @Synchronized
     fun signOut(): Boolean {
         val lan = server?.startsWith("http://") == true
         val record = try {
