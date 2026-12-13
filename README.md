@@ -2,7 +2,7 @@
 
 Gloed is a prototype of a native Android remote for Home Assistant lights. The goal is to let anyone in the room toggle or dim a lamp and see changes from a second phone.
 
-**Offline demo.** Try a virtual pendant light in Dutch. Toggle it, drag the brightness slider or move from warm to cool white. Settings live in memory. The app has no network permission. Real Home Assistant controls are in the [delivery plan](docs/PLAN.md).
+**Offline demo.** Try a virtual pendant light in Dutch. Toggle it, drag the brightness slider or move from warm to cool white. Settings live in memory. The demo does not need a connection. Optional sign-in tests the account connection only. Real Home Assistant controls are in the [delivery plan](docs/PLAN.md).
 
 <img src="docs/demo.png" width="270" alt="Gloed demo showing the pendant at 65% brightness and 2700 K" />
 
@@ -25,6 +25,16 @@ On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone em
 3. Drag **Helderheid**. The lamp turns on and tracks the selected percentage.
 4. Drag **Lichtkleur** from warm to cool. Check both endpoints (2200 K and 6500 K).
 5. Rotate the device. Values should survive rotation and controls should remain reachable by scrolling.
+
+## Connecting an account
+
+Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. The virtual lamp stays in demo mode until live synchronization is implemented. Sign out from **Home Assistant** in Gloed.
+
+- Plain HTTP, including LAN IP addresses over HTTP, is intentionally unsupported. Use a valid Android-trusted HTTPS endpoint. Do not expose a server on the public internet just to run this demo.
+- The [Home Assistant authentication flow](https://developers.home-assistant.io/docs/auth_api/) uses state, PKCE S256 and a distinct callback scheme for each build. Home Assistant needs to reach the pinned public [client metadata](docs/client.html) on GitHub during initial authorization. No credentials are sent to GitHub.
+- Pending authorization stays in memory for up to ten minutes. If Android kills the process, restart sign-in. Closing the sign-in dialog cancels the pending flow.
+- Only the server origin and refresh token are persisted, encrypted with a key in Android Keystore and excluded from backup. Access tokens stay in memory. Signing out clears local access first. If remote revocation fails, revoke the session in your Home Assistant profile.
+- For development use the synthetic JVM tests. A real login requires a test account and a browser on the device.
 
 ## Planned household controls
 

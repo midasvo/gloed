@@ -1,6 +1,11 @@
 package rocks.midas.gloed
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.viewModels
+import rocks.midas.gloed.auth.AccountModel
+import rocks.midas.gloed.auth.AccountPanel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -39,13 +44,28 @@ private val cool = Color(0xFFB3DBFF)
 private val white = Color(0xFFFFF1D5)
 
 class MainActivity : ComponentActivity() {
+    private val account by viewModels<AccountModel>()
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(account::complete)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             val model = viewModel<DemoViewModel>()
             val state by model.state.collectAsStateWithLifecycle()
-            DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin)
+            DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin) {
+                AccountPanel(account) { url ->
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        account.cancel(R.string.no_browser)
+                    }
+                }
+            }
         }
     }
 }
@@ -56,6 +76,7 @@ private fun DemoScreen(
     toggle: () -> Unit,
     brightness: (Int) -> Unit,
     temperature: (Int) -> Unit,
+    accountPanel: @Composable () -> Unit = {},
 ) {
     val fraction = (state.kelvin - 2200) / 4300f
     val light = if (fraction < .5f) lerp(warm, white, fraction * 2)
@@ -114,6 +135,7 @@ private fun DemoScreen(
                         Text(stringResource(R.string.cool), color = muted, fontSize = 14.sp)
                     }
                 }
+                accountPanel()
                 Text(stringResource(R.string.demo_note), color = muted, fontSize = 14.sp)
             }
         }

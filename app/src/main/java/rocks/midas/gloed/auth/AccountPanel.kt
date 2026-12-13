@@ -1,0 +1,80 @@
+package rocks.midas.gloed.auth
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import rocks.midas.gloed.R
+
+@Composable
+internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
+    val state by model.state.collectAsStateWithLifecycle()
+    var expanded by remember { mutableStateOf(false) }
+    var server by remember { mutableStateOf("") }
+    TextButton(onClick = { expanded = true }) {
+        Text(stringResource(if (state.server == null) R.string.connect else R.string.account))
+    }
+    if (!expanded && !state.waiting && state.message == null) return
+    val dismiss = {
+        model.cancel()
+        expanded = false
+        server = ""
+    }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(R.string.account)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                state.message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                when {
+                    state.busy -> LinearProgressIndicator()
+                    state.waiting -> Text(stringResource(R.string.wait_browser))
+                    state.server != null -> {
+                        Text(state.server.orEmpty())
+                        Text(stringResource(R.string.connected_demo))
+                    }
+                    state.retry -> TextButton(onClick = model::signOut) {
+                        Text(stringResource(R.string.sign_out))
+                    }
+                    else -> {
+                        Text(stringResource(R.string.login_help))
+                        OutlinedTextField(
+                            value = server,
+                            onValueChange = { server = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.server)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (!state.busy && !state.waiting) {
+                when {
+                    state.server != null -> TextButton(onClick = model::signOut) {
+                        Text(stringResource(R.string.sign_out))
+                    }
+                    state.retry -> TextButton(onClick = model::restore) {
+                        Text(stringResource(R.string.retry))
+                    }
+                    else -> Button(onClick = { model.begin(server)?.let(open) }) {
+                        Text(stringResource(R.string.login))
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = dismiss) {
+                Text(stringResource(if (state.waiting) R.string.cancel else R.string.close))
+            }
+        },
+    )
+}
