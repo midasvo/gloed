@@ -11,13 +11,23 @@ import java.util.Base64
 internal const val CLIENT_ID =
     "https://raw.githubusercontent.com/midasvo/gloed/bf6b6aed9913f22608c9ace636302c1ae20b756d/docs/client.html"
 
-internal fun origin(input: String): String {
+internal fun origin(input: String, allowLan: Boolean = false): String {
     val uri = URI.create(input.trim())
-    require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank())
+    val scheme = uri.scheme?.lowercase()
+    require(!uri.host.isNullOrBlank())
+    if (scheme != "https") {
+        require(allowLan && scheme == "http")
+        val parts = uri.host.split('.')
+        require(parts.size == 4 && parts.all {
+            it.toIntOrNull()?.let { n -> n in 0..255 && n.toString() == it } == true
+        })
+        require(parts[0] == "10" || (parts[0] == "172" && parts[1].toInt() in 16..31) ||
+            (parts[0] == "192" && parts[1] == "168"))
+    }
     require(uri.rawAuthority == uri.host + if (uri.port < 0) "" else ":${uri.port}")
     require(uri.port == -1 || uri.port in 1..65535)
     require(uri.rawPath in listOf("", "/") && uri.rawQuery == null && uri.rawFragment == null)
-    return "https://${uri.rawAuthority}"
+    return "$scheme://${uri.rawAuthority}"
 }
 
 internal class Login(

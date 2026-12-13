@@ -30,10 +30,10 @@ On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone em
 
 Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. The virtual lamp stays in demo mode until live synchronization is implemented. Sign out from **Home Assistant** in Gloed.
 
-- Plain HTTP, including LAN IP addresses over HTTP, is intentionally unsupported. Use a valid Android-trusted HTTPS endpoint. Do not expose a server on the public internet just to run this demo.
+- The manual beta only allows HTTP after explicit consent for a canonical private IPv4 address (RFC 1918). Android cleartext is enabled in that build only. The client rejects redirects and never falls back from HTTPS. Credentials can be intercepted on HTTP. Local sessions are memory-only. Sign out before changing networks or closing the app. Switch servers by signing out first. Use a valid Android-trusted HTTPS endpoint. Do not expose a server on the public internet just to run this demo.
 - The [Home Assistant authentication flow](https://developers.home-assistant.io/docs/auth_api/) uses state, PKCE S256 and a distinct callback scheme for each build. Home Assistant needs to reach the pinned public [client metadata](docs/client.html) on GitHub during initial authorization. No credentials are sent to GitHub.
 - Pending authorization stays in memory for up to ten minutes. If Android kills the process, restart sign-in. Closing the sign-in dialog cancels the pending flow.
-- Only the server origin and refresh token are persisted, encrypted with a key in Android Keystore and excluded from backup. Access tokens stay in memory. Signing out clears local access first. If remote revocation fails, revoke the session in your Home Assistant profile.
+- For HTTPS only the server origin and refresh token are persisted, encrypted with a key in Android Keystore and excluded from backup. Access tokens stay in memory. Signing out clears local access first. If remote revocation fails, revoke the session in your Home Assistant profile.
 - For development use the synthetic JVM tests. A real login requires a test account and a browser on the device.
 
 ## Planned household controls
@@ -65,4 +65,4 @@ Use synthetic device names and data in screenshots, tests and issues. Keep serve
 
 ## Obtainium
 
-After the first stable release, add `https://github.com/midasvo/gloed` in Obtainium and leave prereleases disabled. One universal APK per release means no architecture filter is needed. There is no installable release yet. See [release preparation](docs/RELEASE.md).
+After the first stable release, add `https://github.com/midasvo/gloed` in Obtainium and leave prereleases disabled. One universal APK per release means no architecture filter is needed. The manual prerelease uses the separate .demo identity and a dedicated beta key. Remove any debug build before installing it. See [release preparation](docs/RELEASE.md).

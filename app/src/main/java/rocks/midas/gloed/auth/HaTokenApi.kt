@@ -7,7 +7,19 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import javax.net.ssl.HttpsURLConnection
+import java.net.Proxy
+
+internal fun connection(server: String, path: String): HttpURLConnection {
+    require(origin(server, allowLan = true) == server)
+    val url = URL(server + path)
+    val raw = if (url.protocol == "http") url.openConnection(Proxy.NO_PROXY) else url.openConnection()
+    return (raw as HttpURLConnection).apply {
+        instanceFollowRedirects = false
+        useCaches = false
+        connectTimeout = 12_000
+        readTimeout = 12_000
+    }
+}
 
 /** Synchronous Home Assistant OAuth token operations. Call from an IO dispatcher. */
 internal class HaTokenApi : TokenApi {
@@ -64,15 +76,10 @@ internal class HaTokenApi : TokenApi {
     }
 
     private fun request(server: String, fields: List<Pair<String, String>>): Response {
-        val url = URL("$server/auth/token")
-        require(url.protocol == "https" && url.host.isNotBlank() && url.userInfo == null &&
-            url.path == "/auth/token" && url.query == null && url.ref == null
-        ) { "Server must be an HTTPS origin without a path" }
-
         val body = fields.joinToString("&") { (key, value) ->
             "${encode(key)}=${encode(value)}"
         }.toByteArray(Charsets.UTF_8)
-        val connection = url.openConnection() as HttpsURLConnection
+        val connection = connection(server, "/auth/token")
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = TIMEOUT_MS

@@ -34,7 +34,7 @@ internal class Account(
         require(tokens.refresh.isNotBlank() && tokens.access.isNotBlank())
         require(tokens.lifetimeSeconds in 1..31_536_000L)
         if (current?.refresh != tokens.refresh || server != host) {
-            vault.write(host + "\n" + tokens.refresh)
+            if (host.startsWith("https://")) vault.write(host + "\n" + tokens.refresh)
         }
         server = host
         current = tokens
@@ -43,8 +43,8 @@ internal class Account(
 
     fun accessToken(): String? {
         current?.let { if (clock() < expiresAt - 30_000) return it.access }
-        val record = vault.read() ?: return null
-        val host = origin(record.substringBefore('\n'))
+        val record = localRecord() ?: return null
+        val host = origin(record.substringBefore('\n'), allowLan = server?.startsWith("http://") == true)
         val refresh = record.substringAfter('\n', "")
         require(refresh.isNotBlank())
         try {
@@ -56,6 +56,10 @@ internal class Account(
         return current?.access
     }
 
+    private fun localRecord(): String? =
+        if (server?.startsWith("http://") == true) "$server\n${requireNotNull(current).refresh}"
+        else vault.read()
+
     private fun forget() {
         current = null
         server = null
@@ -63,13 +67,14 @@ internal class Account(
     }
 
     fun signOut(): Boolean {
+        val lan = server?.startsWith("http://") == true
         val record = try {
-            vault.read()
+            localRecord()
         } finally {
             forget()
         } ?: return true
         return runCatching {
-            api.revoke(origin(record.substringBefore('\n')), record.substringAfter('\n'))
+            api.revoke(origin(record.substringBefore('\n'), allowLan = lan), record.substringAfter('\n'))
         }.isSuccess
     }
 }

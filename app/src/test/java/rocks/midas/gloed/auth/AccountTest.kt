@@ -7,6 +7,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AccountTest {
+    @Test
+    fun localAccessRequiresConsentAndNeverPersists() {
+        val host = "http://192.168.10.8:8123"
+        assertTrue(runCatching { origin(host) }.isFailure)
+        assertEquals(host, origin(host, true))
+        for (ip in listOf("127.0.0.1", "172.32.0.1", "192.168.001.2", "10.1.1.256",
+            "host.example", "10.1.2.3@evil.example", "10.1.2.3/path", "169.254.1.1")) {
+            assertTrue(runCatching { origin("http://$ip", true) }.isFailure)
+        }
+        val vault = MemoryVault()
+        val api = FakeApi().apply {
+            exchanged = Tokens("old", "refresh", 60)
+            refreshed = Tokens("new", "rotated", 300)
+        }
+        var now = 0L
+        val account = Account(vault, api) { now }
+        account.connect(Login(host, "test://callback", now), "code")
+        now = 61_000L
+        assertEquals("new", account.accessToken())
+        assertNull(vault.value)
+        assertTrue(account.signOut())
+        assertNull(account.accessToken())
+    }
+
     private val server = "https://ha.example"
 
     @Test

@@ -18,6 +18,7 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf("") }
+    var lan by remember(server, expanded) { mutableStateOf(false) }
     TextButton(onClick = { expanded = true }) {
         Text(stringResource(if (state.server == null) R.string.connect else R.string.account))
     }
@@ -52,6 +53,13 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
                             label = { Text(stringResource(R.string.server)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         )
+                        if (rocks.midas.gloed.BuildConfig.BUILD_TYPE == "beta" &&
+                            server.trim().startsWith("http://", true)) {
+                            Row {
+                                Checkbox(checked = lan, onCheckedChange = { lan = it })
+                                Text(stringResource(R.string.lan_warning))
+                            }
+                        }
                     }
                 }
             }
@@ -65,7 +73,7 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
                     state.retry -> TextButton(onClick = model::restore) {
                         Text(stringResource(R.string.retry))
                     }
-                    else -> Button(onClick = { model.begin(server)?.let(open) }) {
+                    else -> Button(onClick = { model.begin(server, lan)?.let(open) }) {
                         Text(stringResource(R.string.login))
                     }
                 }

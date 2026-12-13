@@ -39,10 +39,10 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun begin(input: String): String? {
+    fun begin(input: String, lan: Boolean): String? {
         if (ui.value.busy || ui.value.server != null || ui.value.retry) return null
         val server = try {
-            origin(input)
+            origin(input, lan && rocks.midas.gloed.BuildConfig.BUILD_TYPE == "beta")
         } catch (_: IllegalArgumentException) {
             ui.value = AccountUi(message = R.string.invalid_server)
             return null

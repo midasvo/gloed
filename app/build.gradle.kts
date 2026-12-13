@@ -10,12 +10,20 @@ android {
     defaultConfig {
         applicationId = "rocks.midas.gloed"
         minSdk = 26
+        manifestPlaceholders["allowLan"] = "false"
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
     }
 
     buildTypes {
+        create("beta") {
+            initWith(getByName("release"))
+            manifestPlaceholders["allowLan"] = "true"
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-beta.1"
+            matchingFallbacks += "release"
+        }
         debug {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-dev"
@@ -24,6 +32,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
