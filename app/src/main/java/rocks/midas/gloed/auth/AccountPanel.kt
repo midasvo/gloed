@@ -19,8 +19,10 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf("") }
     var lan by remember(server, expanded) { mutableStateOf(false) }
-    TextButton(onClick = { expanded = true }) {
-        Text(stringResource(if (state.server == null) R.string.connect else R.string.account))
+    if (state.server != null) {
+        rocks.midas.gloed.RoundTool(R.string.account, true) { expanded = true }
+    } else TextButton(onClick = { expanded = true }) {
+        Text(stringResource(R.string.connect))
     }
     if (!expanded && !state.waiting && state.message == null) return
     val dismiss = {
@@ -39,7 +41,8 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
                     state.waiting -> Text(stringResource(R.string.wait_browser))
                     state.server != null -> {
                         Text(state.server.orEmpty())
-                        Text(stringResource(R.string.connected_demo))
+                        Text(stringResource(if (state.live) R.string.live else R.string.reconnecting))
+                        TextButton(onClick = model::restore) { Text(stringResource(R.string.refresh)) }
                     }
                     state.retry -> TextButton(onClick = model::signOut) {
                         Text(stringResource(R.string.sign_out))

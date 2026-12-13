@@ -25,7 +25,7 @@ internal fun Pendant(tint: Color, level: Float) {
             if (level > 0) {
                 drawCircle(Brush.radialGradient(
                     listOf(tint.copy(alpha = .8f * level), tint.copy(alpha = 0f)),
-                    centre, 168f), 168f, centre)
+                    centre, 121f), 121f, centre)
                 val beam = Path().apply {
                     moveTo(100f, 113f)
                     lineTo(240f, 113f)
@@ -36,7 +36,7 @@ internal fun Pendant(tint: Color, level: Float) {
                 drawPath(beam, Brush.verticalGradient(
                     listOf(tint.copy(alpha = .64f * level), tint.copy(alpha = 0f)), 112f, 222f))
             }
-            drawLine(Color(0xFF948A80), Offset(170f, 0f), Offset(170f, 52f), 2f)
+            drawLine(Color(0xFF948A80), Offset(170f, -100f), Offset(170f, 52f), 2f)
             drawRect(Color(0xFF99714E), Offset(161f, 44f), Size(18f, 18f))
             val shade = Path().apply {
                 moveTo(94f, 114f)

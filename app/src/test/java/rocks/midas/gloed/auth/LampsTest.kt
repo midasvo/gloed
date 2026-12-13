@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LampsTest {
+    @Test fun unknownAndOfflineAreNeverShownAsOff() {
+        val all = lamps("""[
+            {"entity_id":"light.one","state":"off"},
+            {"entity_id":"light.two","state":"on"},
+            {"entity_id":"light.three","state":"unknown"},
+            {"entity_id":"light.four","state":"unavailable"}
+        ]""")
+        assertEquals(4, all.count(rocks.midas.gloed.LightFilter.ALL::accepts))
+        assertEquals("light.one", all.single(rocks.midas.gloed.LightFilter.OFF::accepts).id)
+        assertEquals("light.two", all.single(rocks.midas.gloed.LightFilter.ON::accepts).id)
+    }
+
     @Test fun eventsDuringStartupAreKeptAndRemovedLightsDisappear() {
         val stream = LiveLights()
         fun event(id: String, state: String) = org.json.JSONObject("""{"type":"event","id":1,

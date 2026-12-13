@@ -39,4 +39,17 @@
     <string name="pending">Bezig…</string>
     <string name="live">Live verbonden</string>
     <string name="reconnecting">Live verbinding herstellen… Laatst bekende stand.</string>
+    <string name="home">Thuis</string>
+    <string name="all_lights">Alle</string>
+    <string name="filter_empty">Geen lampen in deze selectie.</string>
+    <string name="adjust">%1$s aanpassen</string>
+    <string name="lit_percent">Aan · %1$d%%</string>
+    <string name="none_lit">Alle lampen uit</string>
+    <string name="none_known">Geen lampen aan</string>
+    <string name="unreachable">%1$d offline of onbekend</string>
+    <plurals name="lit_count">
+        <item quantity="one">1 lamp aan</item>
+        <item quantity="other">%1$d lampen aan</item>
+    </plurals>
+    <string name="enable_to_adjust">Zet de lamp aan om het licht aan te passen.</string>
 </resources>

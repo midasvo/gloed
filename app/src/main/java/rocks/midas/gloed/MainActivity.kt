@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import rocks.midas.gloed.auth.Command
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,63 +78,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (session.server != null) {
-                MaterialTheme(colorScheme = darkColorScheme(primary = amber)) {
-                    Surface(Modifier.fillMaxSize()) {
-                        Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(stringResource(R.string.lights), style = MaterialTheme.typography.headlineLarge)
-                            Row {
-                                connectionPanel()
-                                TextButton(enabled = !session.busy, onClick = account::restore) {
-                                    Text(stringResource(R.string.refresh))
-                                }
-                            }
-                            Text(stringResource(when {
-                                session.busy -> R.string.pending
-                                session.live -> R.string.live
-                                else -> R.string.reconnecting
-                            }), color = if (session.live) amber else muted)
-                            if (session.busy) LinearProgressIndicator()
-                            if (session.lamps.isEmpty()) Text(stringResource(R.string.no_lights))
-                            session.lamps.forEach { lamp -> key(lamp.id) {
-                                Card(Modifier.fillMaxWidth()) {
-                                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(lamp.name, style = MaterialTheme.typography.titleMedium)
-                                            Text(stringResource(when (lamp.state) {
-                                                "on" -> R.string.on
-                                                "off" -> R.string.off
-                                                "unavailable" -> R.string.offline
-                                                else -> R.string.unknown
-                                            }))
-                                        }
-                                        if (lamp.available) Switch(
-                                            checked = lamp.state == "on",
-                                            enabled = !session.busy,
-                                            modifier = Modifier.semantics { contentDescription = lamp.name },
-                                            onCheckedChange = { account.send(Command(lamp)) },
-                                        )
-                                    }
-                                    if (lamp.state == "on") {
-                                        if (lamp.dimmable) LightSlider(lamp.name, R.string.brightness, R.string.percent,
-                                            lamp.percent, 1..100, session.busy) { account.send(Command(lamp, percent = it)) }
-                                        lamp.range?.let { range ->
-                                            LightSlider(lamp.name, R.string.temperature, R.string.kelvin,
-                                                lamp.kelvin, range, session.busy) { account.send(Command(lamp, kelvin = it)) }
-                                        }
-                                    }
-                                }
-                            } }
-                        }
-                    }
-                }
+                Home(session, account::send, account::restore, connectionPanel)
             } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
         }
     }
 }
 
 @Composable
-private fun LightSlider(name: String, labelId: Int, format: Int, value: Int?, range: IntRange,
+internal fun LightSlider(name: String, labelId: Int, format: Int, value: Int?, range: IntRange,
                         busy: Boolean, send: (Int) -> Unit) {
     var drag by remember(range, busy) { mutableStateOf<Int?>(null) }
     val shown = drag ?: value
@@ -145,11 +95,22 @@ private fun LightSlider(name: String, labelId: Int, format: Int, value: Int?, ra
             Text(label, Modifier.weight(1f))
             Text(shown?.let { stringResource(format, it) } ?: stringResource(R.string.unknown))
         }
+        val position = (shown ?: (range.first + (range.last - range.first) / 2)).toFloat()
+        val slider = key(range) { rememberSliderState(position, 0, range.first.toFloat()..range.last.toFloat()) }
+        SideEffect { slider.value = position }
+        val colors = if (format == R.string.percent) listOf(Color(0xFF51473E), amber)
+            else listOf(warm, white, cool)
         Slider(
-            value = (shown ?: (range.first + (range.last - range.first) / 2)).toFloat(),
-            valueRange = range.first.toFloat()..range.last.toFloat(),
+            state = slider,
+            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent),
             enabled = !busy,
-            modifier = Modifier.semantics { contentDescription = "$name, $label" },
+            modifier = Modifier.heightIn(min = 60.dp).semantics { contentDescription = "$name, $label" }
+                .drawBehind {
+                    val inset = 11.dp.toPx()
+                    drawLine(Brush.horizontalGradient(colors), Offset(inset, center.y),
+                        Offset(size.width - inset, center.y), inset * 1.8f, StrokeCap.Round)
+                },
             onValueChange = { drag = it.roundToInt() },
             onValueChangeFinished = {
                 drag?.takeIf { it != value }?.let(send)
