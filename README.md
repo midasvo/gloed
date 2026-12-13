@@ -2,7 +2,7 @@
 
 Gloed is a prototype of a native Android remote for Home Assistant lights. The goal is to let anyone in the room toggle or dim a lamp and see changes from a second phone.
 
-**Offline demo.** Try a virtual pendant light in Dutch. Toggle it, drag the brightness slider or move from warm to cool white. Settings live in memory. The demo does not need a connection. Optional sign-in tests the account connection only. Real Home Assistant controls are in the [delivery plan](docs/PLAN.md).
+**Offline demo.** Try a virtual pendant light in Dutch. Toggle it, drag the brightness slider or move from warm to cool white. Settings live in memory. The demo does not need a connection. Signing in replaces the demo with a list of real lights. Real Home Assistant controls are in the [delivery plan](docs/PLAN.md).
 
 <img src="docs/demo.png" width="270" alt="Gloed demo showing the pendant at 65% brightness and 2700 K" />
 
@@ -28,7 +28,7 @@ On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone em
 
 ## Connecting an account
 
-Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. The virtual lamp stays in demo mode until live synchronization is implemented. Sign out from **Home Assistant** in Gloed.
+Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. Use the switches to control real lights. Tap **Vernieuwen** after changes from another device. Only demo mode has sliders. Sign out from **Home Assistant** in Gloed.
 
 - The manual beta only allows HTTP after explicit consent for a canonical private IPv4 address (RFC 1918). Android cleartext is enabled in that build only. The client rejects redirects and never falls back from HTTPS. Credentials can be intercepted on HTTP. Local sessions are memory-only. Sign out before changing networks or closing the app. Switch servers by signing out first. Use a valid Android-trusted HTTPS endpoint. Do not expose a server on the public internet just to run this demo.
 - The [Home Assistant authentication flow](https://developers.home-assistant.io/docs/auth_api/) uses state, PKCE S256 and a distinct callback scheme for each build. Home Assistant needs to reach the pinned public [client metadata](docs/client.html) on GitHub during initial authorization. No credentials are sent to GitHub.
@@ -54,7 +54,7 @@ These are editable examples. Users choose the targets. If a lamp is offline, the
 
 - Kotlin and Jetpack Compose, with a demo mode for development.
 - One Home Assistant server per installation and an individual login per person.
-- Home Assistant handles device protocols. Gloed uses its [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/) for live updates and service calls.
+- Home Assistant handles device protocols. The preview fetches the REST state list, filters lights in memory and sends explicit turn_on or turn_off requests. Live updates will use the [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/) for live updates and service calls.
 - Local preferences, no separate Gloed account, no analytics.
 
 ## Project

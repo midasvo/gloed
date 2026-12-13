@@ -17,7 +17,7 @@
     <string name="server">Serveradres</string>
     <string name="login_help">Gebruik bij voorkeur HTTPS. Je logt in via je browser.</string>
     <string name="wait_browser">Rond de aanmelding af in je browser of annuleer om opnieuw te beginnen.</string>
-    <string name="connected_demo">Aangemeld. De virtuele lamp bedient nog geen echte apparaten.</string>
+    <string name="connected_demo">Aangemeld. De schakelaars bedienen je echte lampen.</string>
     <string name="login">Inloggen</string>
     <string name="sign_out">Uitloggen</string>
     <string name="close">Sluiten</string>
@@ -30,4 +30,9 @@
     <string name="no_browser">Geen browser gevonden.</string>
     <string name="revoke_failed">Lokaal uitgelogd. Trek de toegang ook in via je Home Assistant-profiel.</string>
     <string name="lan_warning">Ik vertrouw dit netwerk. Via HTTP zijn wachtwoord en tokens leesbaar op het netwerk. Alleen voor deze sessie op een privé-IP.</string>
+    <string name="lights">Mijn lampen</string>
+    <string name="refresh">Vernieuwen</string>
+    <string name="no_lights">Geen lampen gevonden.</string>
+    <string name="offline">Offline</string>
+    <string name="unknown">Onbekend</string>
 </resources>

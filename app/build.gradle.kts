@@ -49,5 +49,6 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.ui:ui-tooling-preview:1.13.0")
     debugImplementation("androidx.compose.ui:ui-tooling:1.13.0")
+    testImplementation("org.json:json:20240303")
     testImplementation("junit:junit:4.13.2")
 }

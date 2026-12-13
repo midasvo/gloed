@@ -14,6 +14,7 @@ import rocks.midas.gloed.R
 
 internal data class AccountUi(
     val server: String? = null,
+    val lamps: List<Lamp> = emptyList(),
     val busy: Boolean = false,
     val waiting: Boolean = false,
     val retry: Boolean = false,
@@ -31,11 +32,20 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
 
     init { restore() }
 
+    private fun snapshot(change: Lamp? = null): AccountUi {
+        val token = account.accessToken() ?: return AccountUi()
+        val host = requireNotNull(account.server)
+        return AccountUi(server = host, lamps = loadLights(host, token, change))
+    }
+
+    fun switch(lamp: Lamp) {
+        if (lamp.available && lamp in ui.value.lamps) work { snapshot(lamp) }
+    }
+
     fun restore() {
         if (ui.value.busy || pending != null) return
         work {
-            account.accessToken()
-            AccountUi(server = account.server)
+            snapshot()
         }
     }
 
@@ -73,7 +83,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
         pending = null
         work {
             account.connect(login, code)
-            AccountUi(server = account.server)
+            snapshot()
         }
     }
 
@@ -83,7 +93,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
 
     private fun work(block: () -> AccountUi) {
         if (ui.value.busy) return
-        ui.value = AccountUi(busy = true)
+        ui.value = ui.value.copy(busy = true, message = null)
         viewModelScope.launch {
             ui.value = try {
                 withContext(Dispatchers.IO) { block() }

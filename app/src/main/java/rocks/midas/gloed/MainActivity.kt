@@ -57,7 +57,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val model = viewModel<DemoViewModel>()
             val state by model.state.collectAsStateWithLifecycle()
-            DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin) {
+            val session by account.state.collectAsStateWithLifecycle()
+            val connectionPanel: @Composable () -> Unit = {
                 AccountPanel(account) { url ->
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
@@ -66,6 +67,45 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            if (session.server != null) {
+                MaterialTheme(colorScheme = darkColorScheme(primary = amber)) {
+                    Surface(Modifier.fillMaxSize()) {
+                        Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(stringResource(R.string.lights), style = MaterialTheme.typography.headlineLarge)
+                            Row {
+                                connectionPanel()
+                                TextButton(enabled = !session.busy, onClick = account::restore) {
+                                    Text(stringResource(R.string.refresh))
+                                }
+                            }
+                            if (session.busy) LinearProgressIndicator()
+                            if (session.lamps.isEmpty()) Text(stringResource(R.string.no_lights))
+                            session.lamps.forEach { lamp ->
+                                Card(Modifier.fillMaxWidth()) {
+                                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(lamp.name, style = MaterialTheme.typography.titleMedium)
+                                            Text(stringResource(when (lamp.state) {
+                                                "on" -> R.string.on
+                                                "off" -> R.string.off
+                                                "unavailable" -> R.string.offline
+                                                else -> R.string.unknown
+                                            }))
+                                        }
+                                        if (lamp.available) Switch(
+                                            checked = lamp.state == "on",
+                                            enabled = !session.busy,
+                                            modifier = Modifier.semantics { contentDescription = lamp.name },
+                                            onCheckedChange = { account.switch(lamp) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
         }
     }
 }
