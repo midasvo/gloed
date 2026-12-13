@@ -4,6 +4,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LampsTest {
+    @Test fun clampToDeviceAndKeepCommandsExplicit() {
+        val lamp = lamps("""[{"entity_id":"light.desk","state":"on","attributes":{
+            "supported_color_modes":["color_temp"],"brightness":128,
+            "min_color_temp_kelvin":2200,"max_color_temp_kelvin":4000,"color_temp_kelvin":5000}}]""").single()
+        assertEquals(50, lamp.percent)
+        assertEquals(4000, lamp.kelvin)
+        assertEquals("turn_off", Command(lamp).action)
+        val command = Command(lamp, 110, 1500)
+        assertEquals("turn_on", command.action)
+        assertEquals(100, command.body().getInt("brightness_pct"))
+        assertEquals(2200, command.body().getInt("color_temp_kelvin"))
+        assertFalse(Command(lamp, 10).body().has("color_temp_kelvin"))
+    }
+
     @Test fun onlyLightsAndOnlyKnownStatesAreActionable() {
         val result = lamps("""[
             {"entity_id":"sensor.test","state":"on"},

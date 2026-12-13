@@ -28,7 +28,7 @@ On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone em
 
 ## Connecting an account
 
-Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. Use the switches to control real lights. Tap **Vernieuwen** after changes from another device. Only demo mode has sliders. Sign out from **Home Assistant** in Gloed.
+Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for example `https://ha.example.org:8123`) and sign in through your browser. Use the switches to control real lights. Tap **Vernieuwen** after changes from another device. Powered lights show brightness and Kelvin sliders when supported. Commands are sent on release and constrained to the device range. Sign out from **Home Assistant** in Gloed.
 
 - The manual beta only allows HTTP after explicit consent for a canonical private IPv4 address (RFC 1918). Android cleartext is enabled in that build only. The client rejects redirects and never falls back from HTTPS. Credentials can be intercepted on HTTP. Local sessions are memory-only. Sign out before changing networks or closing the app. Switch servers by signing out first. Use a valid Android-trusted HTTPS endpoint. Do not expose a server on the public internet just to run this demo.
 - The [Home Assistant authentication flow](https://developers.home-assistant.io/docs/auth_api/) uses state, PKCE S256 and a distinct callback scheme for each build. Home Assistant needs to reach the pinned public [client metadata](docs/client.html) on GitHub during initial authorization. No credentials are sent to GitHub.

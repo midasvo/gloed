@@ -3,7 +3,10 @@ package rocks.midas.gloed.auth
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal data class Lamp(val id: String, val name: String, val state: String) {
+internal data class Lamp(
+    val id: String, val name: String, val state: String,
+    val dimmable: Boolean, val percent: Int?, val range: IntRange?, val kelvin: Int?,
+) {
     val available get() = state == "on" || state == "off"
 }
 
@@ -17,22 +20,45 @@ internal fun lamps(payload: String): List<Lamp> {
             val id = item.optString("entity_id")
             if (!lightId.matches(id)) continue
             val name = item.optJSONObject("attributes")?.optString("friendly_name").orEmpty()
-            add(Lamp(id, name.ifBlank { id }, item.optString("state")))
+            val attr = item.optJSONObject("attributes") ?: JSONObject()
+            val modes = attr.optJSONArray("supported_color_modes") ?: JSONArray()
+            val supported = (0 until modes.length()).map { modes.optString(it) }
+            val dim = supported.any { it in setOf("brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white") }
+            val low = attr.optInt("min_color_temp_kelvin")
+            val high = attr.optInt("max_color_temp_kelvin")
+            val range = if ("color_temp" in supported && low in 1 until high) low..high else null
+            val percent = attr.optInt("brightness").takeIf { it in 1..255 }
+                ?.let { ((it * 100 + 127) / 255).coerceAtLeast(1) }
+            val kelvin = attr.optInt("color_temp_kelvin").takeIf { it > 0 && range != null }?.coerceIn(range ?: 1..1)
+            add(Lamp(id, name.ifBlank { id }, item.optString("state"), dim, percent, range, kelvin))
         }
     }.sortedBy { it.name.lowercase() }
 }
 
-internal fun loadLights(host: String, token: String, change: Lamp? = null): List<Lamp> {
+internal data class Command(val lamp: Lamp, val percent: Int? = null, val kelvin: Int? = null) {
+    val action get() = if (lamp.state == "on" && percent == null && kelvin == null) "turn_off" else "turn_on"
+    fun body(): JSONObject {
+        require(lamp.available && lightId.matches(lamp.id))
+        return JSONObject().put("entity_id", lamp.id).apply {
+            percent?.let {
+                require(lamp.dimmable)
+                put("brightness_pct", it.coerceIn(1, 100))
+            }
+            kelvin?.let { put("color_temp_kelvin", it.coerceIn(requireNotNull(lamp.range))) }
+        }
+    }
+}
+
+internal fun loadLights(host: String, token: String, change: Command? = null): List<Lamp> {
     if (change != null) {
-        require(change.available && lightId.matches(change.id))
-        val action = if (change.state == "on") "turn_off" else "turn_on"
+        val action = change.action
         val post = connection(host, "/api/services/light/$action")
         try {
             post.requestMethod = "POST"
             post.setRequestProperty("Authorization", "Bearer $token")
             post.setRequestProperty("Content-Type", "application/json")
             post.doOutput = true
-            val body = JSONObject().put("entity_id", change.id).toString().toByteArray()
+            val body = change.body().toString().toByteArray()
             post.setFixedLengthStreamingMode(body.size)
             post.outputStream.use { it.write(body) }
             check(post.responseCode in 200..299)

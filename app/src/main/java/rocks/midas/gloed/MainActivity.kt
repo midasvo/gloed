@@ -16,7 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import rocks.midas.gloed.auth.Command
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (session.busy) LinearProgressIndicator()
                             if (session.lamps.isEmpty()) Text(stringResource(R.string.no_lights))
-                            session.lamps.forEach { lamp ->
+                            session.lamps.forEach { lamp -> key(lamp.id) {
                                 Card(Modifier.fillMaxWidth()) {
                                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
@@ -97,16 +98,49 @@ class MainActivity : ComponentActivity() {
                                             checked = lamp.state == "on",
                                             enabled = !session.busy,
                                             modifier = Modifier.semantics { contentDescription = lamp.name },
-                                            onCheckedChange = { account.switch(lamp) },
+                                            onCheckedChange = { account.send(Command(lamp)) },
                                         )
                                     }
+                                    if (lamp.state == "on") {
+                                        if (lamp.dimmable) LightSlider(lamp.name, R.string.brightness, R.string.percent,
+                                            lamp.percent, 1..100, session.busy) { account.send(Command(lamp, percent = it)) }
+                                        lamp.range?.let { range ->
+                                            LightSlider(lamp.name, R.string.temperature, R.string.kelvin,
+                                                lamp.kelvin, range, session.busy) { account.send(Command(lamp, kelvin = it)) }
+                                        }
+                                    }
                                 }
-                            }
+                            } }
                         }
                     }
                 }
             } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
         }
+    }
+}
+
+@Composable
+private fun LightSlider(name: String, labelId: Int, format: Int, value: Int?, range: IntRange,
+                        busy: Boolean, send: (Int) -> Unit) {
+    var drag by remember(range, busy) { mutableStateOf<Int?>(null) }
+    val shown = drag ?: value
+    val label = stringResource(labelId)
+    Column(Modifier.padding(horizontal = 18.dp)) {
+        Row {
+            Text(label, Modifier.weight(1f))
+            Text(shown?.let { stringResource(format, it) } ?: stringResource(R.string.unknown))
+        }
+        Slider(
+            value = (shown ?: (range.first + (range.last - range.first) / 2)).toFloat(),
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+            enabled = !busy,
+            modifier = Modifier.semantics { contentDescription = "$name, $label" },
+            onValueChange = { drag = it.roundToInt() },
+            onValueChangeFinished = {
+                drag?.takeIf { it != value }?.let(send)
+                drag = null
+            },
+        )
     }
 }
 

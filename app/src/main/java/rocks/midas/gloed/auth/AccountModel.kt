@@ -32,14 +32,24 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
 
     init { restore() }
 
-    private fun snapshot(change: Lamp? = null): AccountUi {
+    private fun snapshot(change: Command? = null): AccountUi {
         val token = account.accessToken() ?: return AccountUi()
         val host = requireNotNull(account.server)
         return AccountUi(server = host, lamps = loadLights(host, token, change))
     }
 
-    fun switch(lamp: Lamp) {
-        if (lamp.available && lamp in ui.value.lamps) work { snapshot(lamp) }
+    fun send(command: Command) {
+        if (command.lamp.available && command.lamp in ui.value.lamps) work {
+            try {
+                snapshot(command)
+            } catch (e: Revoked) {
+                throw e
+            } catch (_: java.io.IOException) {
+                snapshot().copy(message = R.string.command_failed)
+            } catch (_: IllegalStateException) {
+                snapshot().copy(message = R.string.command_failed)
+            }
+        }
     }
 
     fun restore() {

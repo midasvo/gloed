@@ -15,7 +15,7 @@
     <string name="connect">Home Assistant koppelen</string>
     <string name="account">Home Assistant</string>
     <string name="server">Serveradres</string>
-    <string name="login_help">Gebruik bij voorkeur HTTPS. Je logt in via je browser.</string>
+    <string name="login_help">Gebruik bij voorkeur HTTPS. Je logt in bij je eigen Home Assistant. De GitHub-link op het inlogscherm identificeert Gloed en vermeldt hoe je browser terugkeert naar de app. Je wachtwoord gaat niet naar GitHub.</string>
     <string name="wait_browser">Rond de aanmelding af in je browser of annuleer om opnieuw te beginnen.</string>
     <string name="connected_demo">Aangemeld. De schakelaars bedienen je echte lampen.</string>
     <string name="login">Inloggen</string>
@@ -35,4 +35,5 @@
     <string name="no_lights">Geen lampen gevonden.</string>
     <string name="offline">Offline</string>
     <string name="unknown">Onbekend</string>
+    <string name="command_failed">Opdracht niet bevestigd. De lampstatus is opnieuw opgehaald.</string>
 </resources>
