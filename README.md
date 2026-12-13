@@ -1,10 +1,32 @@
 # Gloed
 
-Gloed is a planned native Android remote for Home Assistant lights. Open it, tap a lamp or drag a dimmer, and see changes made by others in the same room.
+Gloed is a prototype of a native Android remote for Home Assistant lights. The goal is to let anyone in the room toggle or dim a lamp and see changes from a second phone.
 
-**Planning stage.** There is no app or APK yet. Start with [the Android scaffold](https://github.com/midasvo/gloed/issues/1) or read the [delivery plan](docs/PLAN.md).
+**Offline demo.** Try a virtual pendant light in Dutch. Toggle it, drag the brightness slider or move from warm to cool white. Settings live in memory. The app has no network permission. Real Home Assistant controls are in the [delivery plan](docs/PLAN.md).
 
-## The first screen
+<img src="docs/demo.png" width="270" alt="Gloed demo showing the pendant at 65% brightness and 2700 K" />
+
+## Build and run
+
+Use JDK 21, the Android SDK with platform 37.1, and the committed Gradle 9.9.3 wrapper. Set `ANDROID_HOME` or create an untracked `local.properties` with `sdk.dir=/path/to/sdk`. The app targets API 36 and supports API 26 and later. The provisional application ID and namespace are `nl.midasvo.gloed.demo` so this experiment can be installed separately from a future release.
+
+```sh
+./gradlew clean lintDebug testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n nl.midasvo.gloed.demo/.MainActivity
+```
+
+On Windows use `.\gradlew.bat` instead of `./gradlew`. Start an Android phone emulator before installing. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Smoke test
+
+1. Launch Gloed. Expect **Demo**, **Aan**, 65% and 2700 K.
+2. Tap **Aan**. The lamp goes dark and the button reads **Uit**.
+3. Drag **Helderheid**. The lamp turns on and tracks the selected percentage.
+4. Drag **Lichtkleur** from warm to cool. Check both endpoints (2200 K and 6500 K).
+5. Rotate the device. Values should survive rotation and controls should remain reachable by scrolling.
+
+## Planned household controls
 
 The interface starts in Dutch. Each phone chooses its own rooms and favourite lights. A shared server keeps the actual light state in sync.
 

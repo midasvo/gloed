@@ -1,0 +1,37 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "nl.midasvo.gloed.demo"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+
+    defaultConfig {
+        applicationId = "nl.midasvo.gloed.demo"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    implementation("androidx.compose.foundation:foundation:1.13.0")
+    implementation("androidx.compose.material3:material3:1.5.0")
+    implementation("androidx.compose.ui:ui-tooling-preview:1.13.0")
+    debugImplementation("androidx.compose.ui:ui-tooling:1.13.0")
+    testImplementation("junit:junit:4.13.2")
+}

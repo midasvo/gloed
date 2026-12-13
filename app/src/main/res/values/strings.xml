@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Gloed</string>
+    <string name="demo">Demo</string>
+    <string name="room">Woonkamer</string>
+    <string name="lamp">Hanglamp</string>
+    <string name="on">Aan</string>
+    <string name="off">Uit</string>
+    <string name="brightness">Helderheid</string>
+    <string name="temperature">Lichtkleur</string>
+    <string name="percent">%1$d%%</string>
+    <string name="kelvin">%1$d K</string>
+    <string name="warm">Warm</string>
+    <string name="cool">Koel</string>
+    <string name="demo_note">Je bedient een virtuele lamp.</string>
+</resources>
