@@ -49,6 +49,16 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
                             expanded = false
                             arranging = true
                         }) { Text(stringResource(R.string.arrange)) }
+                        if (android.os.Build.VERSION.SDK_INT >= 30) Text(stringResource(R.string.quick_help))
+                        if (android.os.Build.VERSION.SDK_INT >= 33 && state.profile != null) {
+                            val quick = Quick.get(androidx.compose.ui.platform.LocalContext.current)
+                            var allow by remember(state.profile) { mutableStateOf(quick.unlocked()) }
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Text(stringResource(R.string.unlock_preference), Modifier.weight(1f))
+                                Switch(allow, { allow = it; quick.allowLocked(it) })
+                            }
+                            Text(stringResource(R.string.unlock_hint), style = MaterialTheme.typography.bodySmall)
+                        }
                         Text(state.server.orEmpty())
                         Text(stringResource(if (state.live) R.string.live else R.string.reconnecting))
                         TextButton(onClick = model::restore) { Text(stringResource(R.string.refresh)) }

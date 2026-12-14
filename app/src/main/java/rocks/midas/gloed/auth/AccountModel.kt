@@ -29,9 +29,8 @@ internal data class AccountUi(
 
 internal class AccountModel(app: Application) : AndroidViewModel(app) {
     private val callback = "${app.packageName}://auth/callback"
-    private val account by lazy {
-        Account(AndroidVault(app), HaTokenApi(), SystemClock::elapsedRealtime)
-    }
+    private val quick = Quick.get(app)
+    private val account get() = quick.account
     private val preferences = app.getSharedPreferences("layouts", 0)
 
     fun customize(id: String, tile: TileOptions, first: Boolean) {
@@ -47,7 +46,14 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
     private val ui = MutableStateFlow(AccountUi())
     val state = ui.asStateFlow()
 
-    init { restore() }
+    init {
+        viewModelScope.launch {
+            state.collect { current ->
+                if (current.live && current.profile != null && !current.busy) quick.sync(current)
+            }
+        }
+        restore()
+    }
 
     private var stream: kotlinx.coroutines.Job? = null
     private var visible = false
@@ -86,6 +92,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Revoked) {
+                    quick.forget()
                     ui.value = AccountUi(message = R.string.expired)
                     return@launch
                 } catch (_: Exception) {
@@ -190,12 +197,14 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
         }
         pending = null
         work {
+            quick.forget()
             account.connect(login, code)
             snapshot()
         }
     }
 
     fun signOut() = work {
+        quick.forget()
         if (account.signOut()) AccountUi() else AccountUi(message = R.string.revoke_failed)
     }
 
@@ -209,6 +218,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Revoked) {
+                quick.forget()
                 AccountUi(message = R.string.expired)
             } catch (_: Exception) {
                 AccountUi(retry = true, message = R.string.connection_failed)

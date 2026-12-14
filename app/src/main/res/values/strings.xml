@@ -84,4 +84,8 @@
     <string name="off_count">Uitzetten (%1$d)</string>
     <string name="failed_lamps">Opdracht niet bevestigd</string>
     <string name="readback_failed">De nieuwe lampstanden konden niet worden opgehaald.</string>
+    <string name="unlock_preference">Bedienen zonder ontgrendelen</string>
+    <string name="unlock_hint">Alleen voor favorieten in Android-apparaatbediening. Als Android het toestaat, kan iedereen met je telefoon ze bedienen.</string>
+    <string name="removed">Geen favoriet meer</string>
+    <string name="quick_help">Kies favorieten via Lampen indelen. Voeg Gloed daarna toe via de apparaatbediening van Android.</string>
 </resources>

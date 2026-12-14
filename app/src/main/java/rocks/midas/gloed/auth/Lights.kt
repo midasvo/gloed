@@ -72,10 +72,12 @@ internal fun loadLights(host: String, token: String, change: Command? = null): L
     }
 }
 
-internal fun postLight(host: String, token: String, change: Command) {
+internal fun postLight(host: String, token: String, change: Command, timeout: Int = 12_000) {
     val action = change.action
     val post = connection(host, "/api/services/light/$action")
     try {
+        post.connectTimeout = timeout
+        post.readTimeout = timeout
         post.requestMethod = "POST"
         post.setRequestProperty("Authorization", "Bearer $token")
         post.setRequestProperty("Content-Type", "application/json")
