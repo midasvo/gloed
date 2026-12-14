@@ -55,6 +55,7 @@ class LightControls : ControlsProviderService() {
                     val target = quick.list().find { it.key == key }
                     val lamp = if (target == null) null else runCatching { quick.read(key) }.getOrNull()
                     emit(control(key, quick.list().find { it.key == key }, lamp))
+                    if (lamp != null) LightWidget.updateOne(this@LightControls, key, lamp)
                 }
                 repeat(20) { if (start == revision.get()) delay(250) }
             }

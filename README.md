@@ -52,6 +52,10 @@ Film and Gezellig initially use matching static dashboard light targets when ava
 
 Pin lights under **Lampen indelen**, then add Gloed from Android device controls (Android 11+ on supported devices). The system hosts switches and dimmers. Unlocking is required by default. From Android 13 you may opt into locked operation in the account menu if your system permits it. Removing a favourite invalidates its control. Android may retain an unavailable tile until you remove it.
 
+## Home screen widget
+
+Long press the launcher, select Widgets and add Gloed. Pick one favourite per widget. Tap the name to open the app. On and Off issue explicit commands, never a toggle. The timestamp is the last observed state from the app or widget, with no background polling. Hidden or removed favourites must be selected again. HTTPS works across process restarts. LAN HTTP is only available while the in-memory session survives.
+
 ## Personal layout
 
 Open the top right menu and choose **Lampen indelen** after connecting. Tap a light to override its name, set a group, pin it to favourites, move it to the front of its section or hide it. Hidden lights remain in the editor. Favourites appear once at the top. Home counts only visible lights. Preferences persist locally per server origin and user ID across sign-outs and are removed with app data. They never rename Home Assistant entities.

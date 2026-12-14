@@ -48,8 +48,15 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
+            var lastLayout: Layout? = null
             state.collect { current ->
-                if (current.live && current.profile != null && !current.busy) quick.sync(current)
+                if (current.profile != null && !current.busy && (current.live || current.layout != lastLayout)) {
+                    lastLayout = current.layout
+                    quick.sync(current)
+                    withContext(Dispatchers.IO) {
+                        rocks.midas.gloed.LightWidget.update(app, if (current.live) current.lamps else emptyList())
+                    }
+                }
             }
         }
         restore()

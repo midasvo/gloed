@@ -88,4 +88,12 @@
     <string name="unlock_hint">Alleen voor favorieten in Android-apparaatbediening. Als Android het toestaat, kan iedereen met je telefoon ze bedienen.</string>
     <string name="removed">Geen favoriet meer</string>
     <string name="quick_help">Kies favorieten via Lampen indelen. Voeg Gloed daarna toe via de apparaatbediening van Android.</string>
+    <string name="widget_label">Gloed \u00b7 Lamp</string>
+    <string name="choose_light">Kies een favoriet</string>
+    <string name="widget_help">Maak eerst een lamp favoriet via Lampen indelen in Gloed.</string>
+    <string name="widget_setup">Tik om te kiezen</string>
+    <string name="widget_open">Open Gloed</string>
+    <string name="widget_action">%1$s %2$s</string>
+    <string name="widget_status">%1$s \u00b7 %2$s</string>
+    <string name="widget_failed">Niet bevestigd</string>
 </resources>

@@ -40,6 +40,7 @@ internal class Quick private constructor(private val context: Context) {
         profile = null
         items = emptyList()
         store.edit().clear().commit()
+        rocks.midas.gloed.LightWidget.update(context, emptyList())
     }
 
     @Synchronized fun sync(state: AccountUi) {
