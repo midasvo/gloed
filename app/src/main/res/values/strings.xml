@@ -74,9 +74,9 @@
     <string name="bright">Helder</string>
     <string name="full_bright">Ik wil alles zien</string>
     <string name="all_off">Alles uit</string>
-    <string name="cosy_help">45% en warm wit (2700 K) waar mogelijk. Gloed onthoudt je keuze.</string>
-    <string name="film_help">15% en extra warm wit (2300 K) waar mogelijk. Gloed onthoudt je keuze.</string>
-    <string name="bright_help">100% en het koelste wit per lamp. Gloed onthoudt je keuze.</string>
+    <string name="cosy_help">45 procent en warm wit (2700 K) waar mogelijk. Gloed onthoudt je keuze.</string>
+    <string name="film_help">15 procent en extra warm wit (2300 K) waar mogelijk. Gloed onthoudt je keuze.</string>
+    <string name="bright_help">100 procent en het koelste wit per lamp. Gloed onthoudt je keuze.</string>
     <string name="off_help">Welke lampen wil je uitzetten? Verborgen lampen worden overgeslagen.</string>
     <string name="select_none">Selectie wissen</string>
     <string name="select_all">Alle lampen kiezen</string>
