@@ -1,12 +1,16 @@
 # Stable releases through Obtainium
 
-Only publish when the maintainer explicitly decides to release. CI checks debug builds. No branch push, merge or tag publishes an APK. There is no beta channel.
+Only publish when the maintainer explicitly decides to release. CI checks debug builds. No branch push, merge or tag publishes an APK. Manual betas have a separate application ID and key.
 
 ## Before the first release
 
-- Complete the [household checks](TESTING.md). The offline prototype is not a release candidate.
+- Complete the [household checks](TESTING.md). Record any untested scenarios in the release notes.
 - Create a dedicated Android release key outside Git, back it up securely and independently record its public certificate SHA-256 fingerprint. Keep the same signing identity for updates.
 - Use application ID `rocks.midas.gloed`. Debug builds have a different ID and their data will not migrate automatically.
+
+Stable certificate SHA-256 (hex)
+
+`fb782ce418637a88a5e195b61f56a60dd11cb3c5bb0620ff36778f92cdca02cb`
 
 ## Prepare locally
 
