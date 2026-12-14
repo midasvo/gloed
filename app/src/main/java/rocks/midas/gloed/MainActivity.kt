@@ -48,6 +48,7 @@ private val white = Color(0xFFFFF1D5)
 class MainActivity : ComponentActivity() {
     private val account by viewModels<AccountModel>()
 
+    private var choosing by mutableStateOf(false)
     private var preview by mutableStateOf<rocks.midas.gloed.auth.Preset?>(null)
 
     override fun onStart() {
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        choosing = false
         preview = null
         account.foreground(false)
         super.onStop()
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        choosing = intent.action == CHOOSE_MOOD
         preview = previewFor(intent.action)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(account::complete)
     }
@@ -70,6 +73,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            choosing = intent.action == CHOOSE_MOOD
             preview = previewFor(intent.action)
         }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -108,6 +112,30 @@ class MainActivity : ComponentActivity() {
                 )
             } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
 
+            if (choosing) MaterialTheme(colorScheme = darkColorScheme(primary = amber)) {
+                AlertDialog(
+                    onDismissRequest = { choosing = false },
+                    title = { Text(stringResource(R.string.choose_mood)) },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            rocks.midas.gloed.auth.Preset.entries.forEach { mode ->
+                                TextButton(
+                                    onClick = { choosing = false; preview = mode },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                ) {
+                                    Icon(androidx.compose.ui.res.painterResource(mode.icon), null, tint = Color.Unspecified)
+                                    Spacer(Modifier.width(16.dp))
+                                    Text(stringResource(mode.title), Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleMedium, color = Color.White)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.close)) }
+                    },
+                )
+            }
             preview?.let { mode ->
                 val dismiss = { preview = null }
                 MaterialTheme(colorScheme = darkColorScheme(primary = amber, onPrimary = Color.Black)) {

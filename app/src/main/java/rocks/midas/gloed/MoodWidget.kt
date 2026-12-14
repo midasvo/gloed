@@ -11,7 +11,7 @@ import android.graphics.drawable.Icon
 import android.widget.RemoteViews
 import rocks.midas.gloed.auth.Preset
 
-private val Preset.icon get() = when (this) {
+internal val Preset.icon get() = when (this) {
     Preset.COSY -> R.drawable.mood_cosy
     Preset.FILM -> R.drawable.mood_film
     Preset.BRIGHT -> R.drawable.mood_bright

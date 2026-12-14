@@ -102,4 +102,5 @@
     <string name="mood_empty">Geen bereikbare lampen voor deze stand.</string>
     <string name="mood_off_empty">Geen zichtbare lampen aan.</string>
     <string name="mood_retry">Geen live verbinding. Open Gloed opnieuw als de verbinding terug is.</string>
+    <string name="choose_mood">Kies een sfeer</string>
 </resources>

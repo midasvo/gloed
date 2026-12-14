@@ -56,6 +56,10 @@ Pin lights under **Lampen indelen**, then add Gloed from Android device controls
 
 Add the **Gloed - Sfeer** widget or long-press the Gloed icon on a compatible launcher. Open Gloed once after updating to register shortcuts. Each shortcut opens the same selection and confirmation as the in-app button. Tap a group heading to select or clear all available lights in that group. Launching a shortcut never sends a command on its own.
 
+## Quick Settings
+
+Expand Quick Settings, edit the tiles and drag Gloed into the active area. Tap the sun to choose a preset, review its lights and confirm. The tile opens the chooser even when Gloed is already running. It never switches lights directly.
+
 ## Home screen widget
 
 Long press the launcher, select Widgets and add Gloed. Pick one favourite per widget. Tap the name to open the app. On and Off issue explicit commands, never a toggle. The timestamp is the last observed state from the app or widget, with no background polling. Hidden or removed favourites must be selected again. HTTPS works across process restarts. LAN HTTP is only available while the in-memory session survives.
