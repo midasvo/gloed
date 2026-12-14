@@ -58,6 +58,7 @@ internal class LiveLights {
 
 internal sealed interface Feed {
     data class States(val lamps: List<Lamp>) : Feed
+    data class Profile(val id: String) : Feed
     data class Names(val labels: Map<String, String>) : Feed
 }
 
@@ -77,11 +78,15 @@ internal fun liveLights(host: String, token: String) = callbackFlow<Feed> {
                             check(packet.getBoolean("success"))
                             webSocket.send("""{"id":2,"type":"get_states"}""")
                             webSocket.send("""{"id":3,"type":"lovelace/dashboards/list"}""")
+                            webSocket.send("""{"id":4,"type":"auth/current_user"}""")
+                        } else if (packet.optInt("id") == 4) {
+                            val user = packet.optJSONObject("result")?.opt("id") as? String
+                            if (!user.isNullOrBlank() && trySend(Feed.Profile(user)).isFailure) close()
                         } else if (packet.optInt("id") == 3) {
                             val path = packet.optJSONArray("result")?.let(::dashboardPath)
-                            webSocket.send(JSONObject().put("id", 4).put("type", "lovelace/config")
+                            webSocket.send(JSONObject().put("id", 5).put("type", "lovelace/config")
                                 .put("url_path", path).toString())
-                        } else if (packet.optInt("id") == 4) {
+                        } else if (packet.optInt("id") == 5) {
                             val labels = packet.optJSONObject("result")?.let(::dashboardNames).orEmpty()
                             if (trySend(Feed.Names(labels)).isFailure) close()
                         } else updates.accept(packet)?.let { if (trySend(Feed.States(it)).isFailure) close() }

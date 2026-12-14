@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.viewModels
-import rocks.midas.gloed.auth.namedLights
 import rocks.midas.gloed.auth.AccountModel
 import rocks.midas.gloed.auth.AccountPanel
 import androidx.activity.ComponentActivity
@@ -79,7 +78,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (session.server != null) {
-                val display = remember(session.lamps, session.names) { namedLights(session.lamps, session.names) }
+                val display = remember(session.lamps, session.names, session.layout) {
+                    session.layout.arrange(session.lamps, session.names)
+                }
                 Home(session.copy(lamps = display), { command ->
                     session.lamps.find { it.id == command.lamp.id }?.let { original ->
                         account.send(command.copy(lamp = original))

@@ -17,12 +17,17 @@ import rocks.midas.gloed.R
 internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
+    var arranging by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf("") }
     var lan by remember(server, expanded) { mutableStateOf(false) }
     if (state.server != null) {
         rocks.midas.gloed.RoundTool(R.string.account, true) { expanded = true }
     } else TextButton(onClick = { expanded = true }) {
         Text(stringResource(R.string.connect))
+    }
+    if (arranging && state.profile != null) {
+        LayoutPanel(state, model::customize) { arranging = false }
+        return
     }
     if (!expanded && !state.waiting && state.message == null) return
     val dismiss = {
@@ -40,6 +45,10 @@ internal fun AccountPanel(model: AccountModel, open: (String) -> Unit) {
                     state.busy -> LinearProgressIndicator()
                     state.waiting -> Text(stringResource(R.string.wait_browser))
                     state.server != null -> {
+                        Button(enabled = state.profile != null, onClick = {
+                            expanded = false
+                            arranging = true
+                        }) { Text(stringResource(R.string.arrange)) }
                         Text(state.server.orEmpty())
                         Text(stringResource(if (state.live) R.string.live else R.string.reconnecting))
                         TextButton(onClick = model::restore) { Text(stringResource(R.string.refresh)) }

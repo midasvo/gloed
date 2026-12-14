@@ -15,6 +15,8 @@ import rocks.midas.gloed.R
 internal data class AccountUi(
     val server: String? = null,
     val lamps: List<Lamp> = emptyList(),
+    val profile: String? = null,
+    val layout: Layout = Layout(),
     val names: Map<String, String> = emptyMap(),
     val live: Boolean = false,
     val busy: Boolean = false,
@@ -28,6 +30,17 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
     private val account by lazy {
         Account(AndroidVault(app), HaTokenApi(), SystemClock::elapsedRealtime)
     }
+    private val preferences = app.getSharedPreferences("layouts", 0)
+
+    fun customize(id: String, tile: TileOptions, first: Boolean) {
+        val state = ui.value
+        val profile = state.profile ?: return
+        if (state.lamps.none { it.id == id }) return
+        val layout = state.layout.change(id, tile, first)
+        preferences.edit().putString(profile, layout.encode()).apply()
+        ui.value = state.copy(layout = layout)
+    }
+
     private var pending: Login? = null
     private val ui = MutableStateFlow(AccountUi())
     val state = ui.asStateFlow()
@@ -57,6 +70,11 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
                     liveLights(host, token).collect { update ->
                         if (ui.value.server == host) {
                             ui.value = when (update) {
+                                is Feed.Profile -> {
+                                    val profile = layoutKey(host, update.id)
+                                    val layout = Layout.decode(preferences.getString(profile, null))
+                                    ui.value.copy(profile = profile, layout = layout)
+                                }
                                 is Feed.States -> ui.value.copy(lamps = update.lamps, live = true)
                                 is Feed.Names -> ui.value.copy(names = update.labels)
                             }
@@ -168,7 +186,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             } else {
                 val latest = ui.value
                 val changed = latest.lamps !== before.lamps && latest.live
-                ui.value = result.copy(names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
+                ui.value = result.copy(profile = latest.profile, layout = latest.layout, names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
                 watch()
             }
         }

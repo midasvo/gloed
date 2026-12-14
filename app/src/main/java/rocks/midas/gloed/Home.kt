@@ -126,11 +126,27 @@ internal fun Home(session: AccountUi, send: (Command) -> Unit, refresh: () -> Un
                     }
                 }
                 if (visible.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(stringResource(if (session.lamps.isEmpty()) R.string.no_lights else R.string.filter_empty),
+                    Text(stringResource(if (session.lamps.isEmpty() && session.layout.options.values.any { it.hidden }) R.string.all_hidden else if (session.lamps.isEmpty()) R.string.no_lights else R.string.filter_empty),
                         color = smoke, modifier = Modifier.padding(12.dp))
                 }
-                items(visible, key = { it.id }) { lamp ->
-                    LightTile(lamp, large, session.busy, { send(Command(lamp)) }, { selected = lamp.id })
+                val sections = visible.groupBy {
+                    val option = session.layout[it.id]
+                    if (option.pinned) null else option.group
+                }
+                val groups = sections.keys.sortedWith(compareBy<String?> { it != null }
+                    .thenBy { it.isNullOrEmpty() }.thenBy { it?.lowercase() })
+                for (group in groups) {
+                    if (groups.size > 1 || group != "") item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(when (group) {
+                            null -> stringResource(R.string.favourites)
+                            "" -> stringResource(R.string.remaining)
+                            else -> group
+                        }, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
+                            modifier = Modifier.padding(top = 6.dp))
+                    }
+                    items(sections.getValue(group), key = { it.id }) { lamp ->
+                        LightTile(lamp, large, session.busy, { send(Command(lamp)) }, { selected = lamp.id })
+                    }
                 }
             }
         }

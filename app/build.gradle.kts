@@ -12,7 +12,7 @@ android {
         minSdk = 26
         manifestPlaceholders["allowLan"] = "false"
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "0.1.0"
     }
 
@@ -21,7 +21,7 @@ android {
             initWith(getByName("release"))
             manifestPlaceholders["allowLan"] = "true"
             applicationIdSuffix = ".demo"
-            versionNameSuffix = "-beta.4"
+            versionNameSuffix = "-beta.5"
             matchingFallbacks += "release"
         }
         debug {

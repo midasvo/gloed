@@ -52,4 +52,21 @@
         <item quantity="other">%1$d lampen aan</item>
     </plurals>
     <string name="enable_to_adjust">Zet de lamp aan om het licht aan te passen.</string>
+    <string name="arrange">Lampen indelen</string>
+    <string name="layout_hint">Kies een lamp. Je wijzigingen gelden alleen voor dit account op deze telefoon.</string>
+    <string name="local_name">Eigen naam</string>
+    <string name="name_hint">Laat leeg voor de automatische naam.</string>
+    <string name="section">Groep</string>
+    <string name="section_hint">Gebruik dezelfde naam om lampen bij elkaar te zetten.</string>
+    <string name="pin">Bij favorieten</string>
+    <string name="favourites">Favorieten</string>
+    <string name="remaining">Overige lampen</string>
+    <string name="move_first">Vooraan in de groep</string>
+    <string name="hidden">Verborgen</string>
+    <string name="hide">Verbergen</string>
+    <string name="all_hidden">Geen zichtbare lampen. Open het menu en kies Lampen indelen om ze terug te zetten.</string>
+    <string name="reset_tile">Standaard herstellen</string>
+    <string name="edit_tile">Wijzig</string>
+    <string name="done">Klaar</string>
+    <string name="save">Opslaan</string>
 </resources>
