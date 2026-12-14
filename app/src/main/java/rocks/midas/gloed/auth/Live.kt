@@ -59,7 +59,7 @@ internal class LiveLights {
 internal sealed interface Feed {
     data class States(val lamps: List<Lamp>) : Feed
     data class Profile(val id: String) : Feed
-    data class Names(val labels: Map<String, String>) : Feed
+    data class Names(val labels: Map<String, String>, val targets: Map<Preset, Set<String>>) : Feed
 }
 
 internal fun liveLights(host: String, token: String) = callbackFlow<Feed> {
@@ -87,8 +87,9 @@ internal fun liveLights(host: String, token: String) = callbackFlow<Feed> {
                             webSocket.send(JSONObject().put("id", 5).put("type", "lovelace/config")
                                 .put("url_path", path).toString())
                         } else if (packet.optInt("id") == 5) {
-                            val labels = packet.optJSONObject("result")?.let(::dashboardNames).orEmpty()
-                            if (trySend(Feed.Names(labels)).isFailure) close()
+                            val targets = mutableMapOf<Preset, Set<String>>()
+                            val labels = packet.optJSONObject("result")?.let { dashboardNames(it, targets) }.orEmpty()
+                            if (trySend(Feed.Names(labels, targets)).isFailure) close()
                         } else updates.accept(packet)?.let { if (trySend(Feed.States(it)).isFailure) close() }
                         "event" -> updates.accept(packet)?.let { if (trySend(Feed.States(it)).isFailure) close() }
                     }

@@ -17,6 +17,8 @@ internal data class AccountUi(
     val lamps: List<Lamp> = emptyList(),
     val profile: String? = null,
     val layout: Layout = Layout(),
+    val targets: Map<Preset, Set<String>> = emptyMap(),
+    val failed: List<String> = emptyList(),
     val names: Map<String, String> = emptyMap(),
     val live: Boolean = false,
     val busy: Boolean = false,
@@ -76,7 +78,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
                                     ui.value.copy(profile = profile, layout = layout)
                                 }
                                 is Feed.States -> ui.value.copy(lamps = update.lamps, live = true)
-                                is Feed.Names -> ui.value.copy(names = update.labels)
+                                is Feed.Names -> ui.value.copy(names = update.labels, targets = update.targets)
                             }
                             backoff = 1000L
                         }
@@ -101,6 +103,38 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
         val host = requireNotNull(account.server)
         return AccountUi(server = host, lamps = loadLights(host, token, change))
     }
+
+    fun remembered(preset: Preset): Set<String>? {
+        val state = ui.value
+        val profile = state.profile ?: return null
+        return preferences.getStringSet("$profile-${preset.name}", null) ?: state.targets[preset]
+    }
+
+    fun applyPreset(preset: Preset, ids: Set<String>) {
+        val state = ui.value
+        val profile = state.profile ?: return
+        val host = state.server ?: return
+        if (!state.live || state.busy) return
+        val commands = preset.commands(state.lamps, state.layout, ids)
+        if (commands.isEmpty()) return
+        if (preset != Preset.OFF) {
+            preferences.edit().putStringSet("$profile-${preset.name}", ids.toSet()).apply()
+        }
+        work {
+            val token = requireNotNull(account.accessToken())
+            val failed = executePreset(commands) { postLight(host, token, it) }
+            val names = state.layout.arrange(state.lamps, state.names)
+                .filter { it.id in failed }.map { it.name }
+            val current = try {
+                snapshot()
+            } catch (_: java.io.IOException) {
+                return@work state.copy(message = R.string.readback_failed, failed = names)
+            }
+            current.copy(failed = names)
+        }
+    }
+
+    fun dismissFailures() { ui.value = ui.value.copy(failed = emptyList()) }
 
     fun send(command: Command) {
         if (command.lamp.available && command.lamp in ui.value.lamps) work {
@@ -186,7 +220,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             } else {
                 val latest = ui.value
                 val changed = latest.lamps !== before.lamps && latest.live
-                ui.value = result.copy(profile = latest.profile, layout = latest.layout, names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
+                ui.value = result.copy(targets = latest.targets, profile = latest.profile, layout = latest.layout, names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
                 watch()
             }
         }

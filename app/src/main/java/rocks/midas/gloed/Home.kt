@@ -64,7 +64,7 @@ internal enum class LightFilter(val label: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Home(session: AccountUi, send: (Command) -> Unit, refresh: () -> Unit,
-                  account: @Composable () -> Unit) {
+                  account: @Composable () -> Unit, presets: @Composable () -> Unit) {
     var filter by rememberSaveable { mutableStateOf(LightFilter.ALL) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val count = session.lamps.count { it.state == "on" }
@@ -107,6 +107,7 @@ internal fun Home(session: AccountUi, send: (Command) -> Unit, refresh: () -> Un
                                 Text(stringResource(R.string.refresh))
                             }
                         }
+                        presets()
                         Row(Modifier.fillMaxWidth().selectableGroup().background(Color.Black.copy(.28f), CircleShape)
                             .padding(4.dp)) {
                             LightFilter.entries.forEach { index ->

@@ -85,7 +85,15 @@ class MainActivity : ComponentActivity() {
                     session.lamps.find { it.id == command.lamp.id }?.let { original ->
                         account.send(command.copy(lamp = original))
                     }
-                }, account::restore, connectionPanel)
+                }, account::restore, connectionPanel) {
+                    PresetBar(session.copy(lamps = display), account::remembered, account::applyPreset)
+                }
+                if (session.failed.isNotEmpty()) AlertDialog(
+                    onDismissRequest = account::dismissFailures,
+                    title = { Text(stringResource(R.string.failed_lamps)) },
+                    text = { Text(session.failed.joinToString(", ")) },
+                    confirmButton = { TextButton(onClick = account::dismissFailures) { Text(stringResource(R.string.close)) } },
+                )
             } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
         }
     }

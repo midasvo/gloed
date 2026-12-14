@@ -42,6 +42,12 @@ Tap **Home Assistant koppelen**, enter the HTTPS origin of a trusted server (for
 
 Gloed reads explicit light labels from Mushroom, or the only custom dashboard, otherwise Overview. It uses the first static card name per entity, skips templates and disambiguates duplicates. Other lights keep their Home Assistant names with underscores cleaned up. Dashboard access is optional and read-only. Labels are refreshed when the foreground connection opens, held in memory and never used as command targets.
 
+## Presets
+
+Tap Gezellig (45%, 2700 K), Film (15%, 2300 K), Helder (100%, coolest white) or Alles uit. Review the lights and confirm. Presets operate independently of the on/off filter. Hidden and unreachable lights are skipped. Basic lights receive explicit on or off commands. Colour temperature is limited to each supported range.
+
+Film and Gezellig initially use matching static dashboard light targets when available, otherwise currently lit lamps. Helder initially selects all visible reachable lamps. Selections are saved per profile except for Alles uit, which always starts with visible lights currently on. No dashboard scripts run. A failed service request is reported by lamp name without retry. A successful response does not guarantee that the bulb physically changed.
+
 ## Personal layout
 
 Open the top right menu and choose **Lampen indelen** after connecting. Tap a light to override its name, set a group, pin it to favourites, move it to the front of its section or hide it. Hidden lights remain in the editor. Favourites appear once at the top. Home counts only visible lights. Preferences persist locally per server origin and user ID across sign-outs and are removed with app data. They never rename Home Assistant entities.

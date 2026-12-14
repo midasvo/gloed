@@ -15,7 +15,7 @@ internal fun dashboardPath(items: JSONArray): String? {
 }
 
 // Follow presentation containers only. Never traverse service targets or execute templates.
-internal fun dashboardNames(config: JSONObject): Map<String, String> {
+internal fun dashboardNames(config: JSONObject, targets: MutableMap<Preset, Set<String>> = mutableMapOf()): Map<String, String> {
     val names = linkedMapOf<String, String>()
     fun visit(node: Any?, depth: Int) {
         if (depth > 24) return
@@ -24,6 +24,25 @@ internal fun dashboardNames(config: JSONObject): Map<String, String> {
             is JSONObject -> {
                 val id = node.optString("entity")
                 val label = (node.opt("name") as? String)?.trim().orEmpty()
+                val preset = when (label.lowercase()) {
+                    "film" -> Preset.FILM
+                    "gezellig" -> Preset.COSY
+                    "alles uit" -> Preset.OFF
+                    else -> null
+                }
+                if (preset != null) {
+                    val tap = node.optJSONObject("tap_action")
+                    val action = if (preset == Preset.OFF) "light.turn_off" else "light.turn_on"
+                    if (tap?.optString("perform_action") == action) {
+                        val raw = tap.optJSONObject("target")?.opt("entity_id")
+                        val ids = when (raw) {
+                            is String -> listOf(raw)
+                            is JSONArray -> (0 until raw.length()).map { raw.optString(it) }
+                            else -> emptyList()
+                        }.filter { it.startsWith("light.") }.toSet()
+                        if (ids.isNotEmpty()) targets.putIfAbsent(preset, ids)
+                    }
+                }
                 if (id.startsWith("light.") && label.length in 1..80 &&
                     !label.contains("{{") && !label.contains("[[") && !label.contains("{%")) {
                     names.putIfAbsent(id, label)

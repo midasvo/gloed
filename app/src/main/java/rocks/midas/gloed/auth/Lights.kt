@@ -35,8 +35,8 @@ internal fun lamps(payload: String): List<Lamp> {
     }.sortedBy { it.name.lowercase() }
 }
 
-internal data class Command(val lamp: Lamp, val percent: Int? = null, val kelvin: Int? = null) {
-    val action get() = if (lamp.state == "on" && percent == null && kelvin == null) "turn_off" else "turn_on"
+internal data class Command(val lamp: Lamp, val percent: Int? = null, val kelvin: Int? = null, val power: Boolean? = null) {
+    val action get() = if (power ?: (lamp.state != "on" || percent != null || kelvin != null)) "turn_on" else "turn_off"
     fun body(): JSONObject {
         require(lamp.available && lightId.matches(lamp.id))
         return JSONObject().put("entity_id", lamp.id).apply {
@@ -50,22 +50,7 @@ internal data class Command(val lamp: Lamp, val percent: Int? = null, val kelvin
 }
 
 internal fun loadLights(host: String, token: String, change: Command? = null): List<Lamp> {
-    if (change != null) {
-        val action = change.action
-        val post = connection(host, "/api/services/light/$action")
-        try {
-            post.requestMethod = "POST"
-            post.setRequestProperty("Authorization", "Bearer $token")
-            post.setRequestProperty("Content-Type", "application/json")
-            post.doOutput = true
-            val body = change.body().toString().toByteArray()
-            post.setFixedLengthStreamingMode(body.size)
-            post.outputStream.use { it.write(body) }
-            check(post.responseCode in 200..299)
-        } finally {
-            post.disconnect()
-        }
-    }
+    if (change != null) postLight(host, token, change)
     val get = connection(host, "/api/states")
     try {
         get.setRequestProperty("Authorization", "Bearer $token")
@@ -84,5 +69,22 @@ internal fun loadLights(host: String, token: String, change: Command? = null): L
         return lamps(data)
     } finally {
         get.disconnect()
+    }
+}
+
+internal fun postLight(host: String, token: String, change: Command) {
+    val action = change.action
+    val post = connection(host, "/api/services/light/$action")
+    try {
+        post.requestMethod = "POST"
+        post.setRequestProperty("Authorization", "Bearer $token")
+        post.setRequestProperty("Content-Type", "application/json")
+        post.doOutput = true
+        val body = change.body().toString().toByteArray()
+        post.setFixedLengthStreamingMode(body.size)
+        post.outputStream.use { it.write(body) }
+        check(post.responseCode in 200..299)
+    } finally {
+        post.disconnect()
     }
 }
