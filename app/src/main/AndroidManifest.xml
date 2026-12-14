@@ -7,6 +7,12 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/GloedTheme">
+        <receiver android:name=".MoodWidget" android:label="@string/mood_widget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/mood_widget" />
+        </receiver>
         <receiver android:name=".LightWidget" android:label="@string/widget_label" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

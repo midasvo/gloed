@@ -25,3 +25,8 @@ internal fun executePreset(commands: List<Command>, post: (Command) -> Unit): Se
             }
         }
     }
+
+/** Preserve temporarily unreachable selections without targeting them in this request. */
+internal fun savedTargets(previous: Set<String>, selected: Set<String>, state: AccountUi): Set<String> =
+    selected + state.lamps.filter { !it.available && it.id in previous && !state.layout[it.id].hidden }
+        .map { it.id }

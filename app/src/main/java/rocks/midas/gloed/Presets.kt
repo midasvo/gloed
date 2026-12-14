@@ -24,7 +24,7 @@ import rocks.midas.gloed.auth.Preset
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val Preset.title get() = when (this) {
+internal val Preset.title get() = when (this) {
     Preset.COSY -> R.string.cosy
     Preset.FILM -> R.string.film
     Preset.BRIGHT -> R.string.bright
@@ -32,11 +32,9 @@ private val Preset.title get() = when (this) {
 }
 
 @Composable
-internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
-                       apply: (Preset, Set<String>) -> Unit) {
+internal fun PresetBar(state: AccountUi, choose: (Preset) -> Unit) {
     if (state.lamps.isEmpty()) return
-    var preset by remember(state.profile) { mutableStateOf<Preset?>(null) }
-    val enabled = state.live && state.profile != null && !state.busy
+    val enabled = state.live && state.profile != null && state.dashboardLoaded && !state.busy
     val columns = if (LocalDensity.current.fontScale > 1.1f) 2 else 4
     Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in Preset.entries.chunked(columns)) {
@@ -49,7 +47,7 @@ internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
                         Preset.OFF -> Color(0xFFDBD8D6)
                     }
                     val active = enabled && state.lamps.any { it.available && (mode != Preset.OFF || it.state == "on") }
-                    Surface(onClick = { preset = mode }, enabled = active, color = tint.copy(.10f),
+                    Surface(onClick = { choose(mode) }, enabled = active, color = tint.copy(.10f),
                         shape = RoundedCornerShape(19.dp), modifier = Modifier.weight(1f).fillMaxHeight()) {
                         Column(Modifier.padding(vertical = 11.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -94,7 +92,12 @@ internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
             }
         }
     }
-    val mode = preset ?: return
+}
+
+@Composable
+internal fun PresetDialog(mode: Preset, state: AccountUi, remembered: (Preset) -> Set<String>?,
+                          apply: (Preset, Set<String>) -> Unit, dismiss: () -> Unit) {
+    val enabled = state.live && state.profile != null && state.dashboardLoaded && !state.busy
     val off = mode == Preset.OFF
     val candidates = state.lamps.filter { it.available && (!off || it.state == "on") }
     var selected by remember(mode) {
@@ -105,7 +108,7 @@ internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
     val ids = candidates.map { it.id }.toSet()
     val targets = selected.intersect(ids)
     AlertDialog(
-        onDismissRequest = { preset = null },
+        onDismissRequest = { dismiss() },
         title = { Text(stringResource(if (mode == Preset.BRIGHT) R.string.full_bright else mode.title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -117,11 +120,23 @@ internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
                 }))
                 val missing = state.lamps.count { !it.available }
                 if (missing > 0) Text(stringResource(R.string.unreachable, missing), color = MaterialTheme.colorScheme.primary)
-                if (!off) TextButton(onClick = { selected = if (targets == ids) emptySet() else ids }) {
+                if (candidates.isEmpty()) Text(stringResource(if (off) R.string.mood_off_empty else R.string.mood_empty))
+                if (!off && candidates.isNotEmpty()) TextButton(onClick = { selected = if (targets == ids) emptySet() else ids }) {
                     Text(stringResource(if (targets == ids) R.string.select_none else R.string.select_all))
                 }
                 candidates.groupBy { state.layout[it.id].group }.forEach { (group, lamps) ->
-                    if (group.isNotEmpty()) Text(group, color = MaterialTheme.colorScheme.primary)
+                    if (group.isNotEmpty()) {
+                        val groupIds = lamps.map { it.id }.toSet()
+                        val checked = selected.containsAll(groupIds)
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(checked, role = Role.Checkbox) {
+                                selected = if (it) selected + groupIds else selected - groupIds
+                            }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked, null)
+                            Spacer(Modifier.width(10.dp))
+                            Text(group, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
                     lamps.forEach { lamp ->
                         val checked = lamp.id in selected
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -138,10 +153,10 @@ internal fun PresetBar(state: AccountUi, remembered: (Preset) -> Set<String>?,
         },
         confirmButton = {
             Button(enabled = enabled && targets.isNotEmpty(), onClick = {
-                preset = null
+                dismiss()
                 apply(mode, targets)
             }) { Text(stringResource(if (off) R.string.off_count else R.string.apply_count, targets.size)) }
         },
-        dismissButton = { TextButton(onClick = { preset = null }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = { dismiss() }) { Text(stringResource(R.string.cancel)) } },
     )
 }

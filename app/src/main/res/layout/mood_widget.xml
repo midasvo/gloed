@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_panel" android:gravity="center" android:padding="4dp">
+    <LinearLayout android:id="@+id/mood_cosy" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"
+        android:contentDescription="@string/cosy">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
+            android:src="@drawable/mood_cosy" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:gravity="center" android:text="@string/cosy"
+            android:textSize="12sp" android:textColor="#FFB469" android:maxLines="2" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/mood_film" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"
+        android:contentDescription="@string/film">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
+            android:src="@drawable/mood_film" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:gravity="center" android:text="@string/film"
+            android:textSize="12sp" android:textColor="#D4B7FF" android:maxLines="2" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/mood_bright" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"
+        android:contentDescription="@string/bright">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
+            android:src="@drawable/mood_bright" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:gravity="center" android:text="@string/bright"
+            android:textSize="12sp" android:textColor="#BBDFFF" android:maxLines="2" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/mood_all_off" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"
+        android:contentDescription="@string/all_off">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
+            android:src="@drawable/mood_all_off" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:gravity="center" android:text="@string/all_off"
+            android:textSize="12sp" android:textColor="#DBD8D6" android:maxLines="2" />
+    </LinearLayout>
+</LinearLayout>

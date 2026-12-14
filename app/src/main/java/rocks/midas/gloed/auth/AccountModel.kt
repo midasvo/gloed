@@ -17,6 +17,7 @@ internal data class AccountUi(
     val lamps: List<Lamp> = emptyList(),
     val profile: String? = null,
     val layout: Layout = Layout(),
+    val dashboardLoaded: Boolean = false,
     val targets: Map<Preset, Set<String>> = emptyMap(),
     val failed: List<String> = emptyList(),
     val names: Map<String, String> = emptyMap(),
@@ -91,7 +92,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
                                     ui.value.copy(profile = profile, layout = layout)
                                 }
                                 is Feed.States -> ui.value.copy(lamps = update.lamps, live = true)
-                                is Feed.Names -> ui.value.copy(names = update.labels, targets = update.targets)
+                                is Feed.Names -> ui.value.copy(dashboardLoaded = true, names = update.labels, targets = update.targets)
                             }
                             backoff = 1000L
                         }
@@ -132,7 +133,8 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
         val commands = preset.commands(state.lamps, state.layout, ids)
         if (commands.isEmpty()) return
         if (preset != Preset.OFF) {
-            preferences.edit().putStringSet("$profile-${preset.name}", ids.toSet()).apply()
+            val saved = savedTargets(remembered(preset).orEmpty(), ids, state)
+            preferences.edit().putStringSet("$profile-${preset.name}", saved).apply()
         }
         work {
             val token = requireNotNull(account.accessToken())
@@ -237,7 +239,7 @@ internal class AccountModel(app: Application) : AndroidViewModel(app) {
             } else {
                 val latest = ui.value
                 val changed = latest.lamps !== before.lamps && latest.live
-                ui.value = result.copy(targets = latest.targets, profile = latest.profile, layout = latest.layout, names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
+                ui.value = result.copy(dashboardLoaded = latest.dashboardLoaded, targets = latest.targets, profile = latest.profile, layout = latest.layout, names = latest.names, live = latest.live, lamps = if (changed) latest.lamps else result.lamps)
                 watch()
             }
         }

@@ -52,6 +52,10 @@ Film and Gezellig initially use matching static dashboard light targets when ava
 
 Pin lights under **Lampen indelen**, then add Gloed from Android device controls (Android 11+ on supported devices). The system hosts switches and dimmers. Unlocking is required by default. From Android 13 you may opt into locked operation in the account menu if your system permits it. Removing a favourite invalidates its control. Android may retain an unavailable tile until you remove it.
 
+## Preset shortcuts
+
+Add the **Gloed - Sfeer** widget or long-press the Gloed icon on a compatible launcher. Open Gloed once after updating to register shortcuts. Each shortcut opens the same selection and confirmation as the in-app button. Tap a group heading to select or clear all available lights in that group. Launching a shortcut never sends a command on its own.
+
 ## Home screen widget
 
 Long press the launcher, select Widgets and add Gloed. Pick one favourite per widget. Tap the name to open the app. On and Off issue explicit commands, never a toggle. The timestamp is the last observed state from the app or widget, with no background polling. Hidden or removed favourites must be selected again. HTTPS works across process restarts. LAN HTTP is only available while the in-memory session survives.

@@ -11,6 +11,15 @@ class PresetTest {
     private val all = listOf(desk, hall, floor, desk.copy(id = "light.missing", state = "unknown"))
     private val ids = all.map { it.id }.toSet()
 
+    @Test fun temporarilyOfflineSelectionsSurviveWithoutBeingSent() {
+        val state = AccountUi(lamps = all)
+        val saved = savedTargets(ids, setOf(desk.id), state)
+        assertEquals(setOf(desk.id, "light.missing"), saved)
+        assertEquals(desk.id, Preset.FILM.commands(all, Layout(), saved).single().lamp.id)
+        val hidden = Layout().change("light.missing", TileOptions(hidden = true), false)
+        assertEquals(setOf(desk.id), savedTargets(ids, setOf(desk.id), state.copy(layout = hidden)))
+    }
+
     @Test fun warmAfterBrightAndNeverToggleBasicLights() {
         val bright = Preset.BRIGHT.commands(all, Layout(), ids)
         assertEquals(3, bright.size)

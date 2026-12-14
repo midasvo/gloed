@@ -96,4 +96,10 @@
     <string name="widget_action">%1$s %2$s</string>
     <string name="widget_status">%1$s \u00b7 %2$s</string>
     <string name="widget_failed">Niet bevestigd</string>
+    <string name="mood_widget">Gloed \u00b7 Sfeer</string>
+    <string name="mood_wait">Lampen ophalen...</string>
+    <string name="mood_login">Koppel Home Assistant om een sfeer te kiezen.</string>
+    <string name="mood_empty">Geen bereikbare lampen voor deze stand.</string>
+    <string name="mood_off_empty">Geen zichtbare lampen aan.</string>
+    <string name="mood_retry">Geen live verbinding. Open Gloed opnieuw als de verbinding terug is.</string>
 </resources>

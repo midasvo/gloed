@@ -1,6 +1,8 @@
 package rocks.midas.gloed
 
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.viewModels
@@ -46,23 +48,33 @@ private val white = Color(0xFFFFF1D5)
 class MainActivity : ComponentActivity() {
     private val account by viewModels<AccountModel>()
 
+    private var preview by mutableStateOf<rocks.midas.gloed.auth.Preset?>(null)
+
     override fun onStart() {
         super.onStart()
         account.foreground(true)
     }
 
     override fun onStop() {
+        preview = null
         account.foreground(false)
         super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        preview = previewFor(intent.action)
         if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(account::complete)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            preview = previewFor(intent.action)
+        }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { installShortcuts(applicationContext) }
+        }
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             val model = viewModel<DemoViewModel>()
@@ -86,7 +98,7 @@ class MainActivity : ComponentActivity() {
                         account.send(command.copy(lamp = original))
                     }
                 }, account::restore, connectionPanel) {
-                    PresetBar(session.copy(lamps = display), account::remembered, account::applyPreset)
+                    PresetBar(session.copy(lamps = display)) { preview = it }
                 }
                 if (session.failed.isNotEmpty()) AlertDialog(
                     onDismissRequest = account::dismissFailures,
@@ -95,6 +107,27 @@ class MainActivity : ComponentActivity() {
                     confirmButton = { TextButton(onClick = account::dismissFailures) { Text(stringResource(R.string.close)) } },
                 )
             } else DemoScreen(state, model::toggle, model::setBrightness, model::setKelvin, connectionPanel)
+
+            preview?.let { mode ->
+                val dismiss = { preview = null }
+                MaterialTheme(colorScheme = darkColorScheme(primary = amber, onPrimary = Color.Black)) {
+                    val connected = session.live && session.profile != null && session.dashboardLoaded
+                    if (connected) {
+                        PresetDialog(mode, session.copy(lamps = session.layout.arrange(session.lamps, session.names)),
+                            account::remembered, account::applyPreset, dismiss)
+                    } else {
+                        var timedOut by remember(mode) { mutableStateOf(false) }
+                        LaunchedEffect(mode) { kotlinx.coroutines.delay(10000); timedOut = true }
+                        AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(mode.title)) },
+                            text = { Text(stringResource(when {
+                                session.server == null && !session.busy -> R.string.mood_login
+                                timedOut -> R.string.mood_retry
+                                else -> R.string.mood_wait
+                            })) },
+                            confirmButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.close)) } })
+                    }
+                }
+            }
         }
     }
 }
