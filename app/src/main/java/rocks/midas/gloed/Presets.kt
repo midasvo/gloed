@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -124,22 +126,30 @@ internal fun PresetDialog(mode: Preset, state: AccountUi, remembered: (Preset) -
                 if (!off && candidates.isNotEmpty()) TextButton(onClick = { selected = if (targets == ids) emptySet() else ids }) {
                     Text(stringResource(if (targets == ids) R.string.select_none else R.string.select_all))
                 }
-                candidates.groupBy { state.layout[it.id].group }.forEach { (group, lamps) ->
-                    if (group.isNotEmpty()) {
+                val groups = candidates.groupBy { state.layout[it.id].group }
+                val grouped = groups.keys.any { it.isNotBlank() }
+                groups.entries.sortedBy { it.key.isEmpty() }.forEach { (group, lamps) ->
+                    if (grouped) {
                         val groupIds = lamps.map { it.id }.toSet()
-                        val checked = selected.containsAll(groupIds)
+                        val check = when {
+                            selected.containsAll(groupIds) -> ToggleableState.On
+                            groupIds.any { it in selected } -> ToggleableState.Indeterminate
+                            else -> ToggleableState.Off
+                        }
+                        HorizontalDivider(Modifier.padding(vertical = 4.dp))
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .toggleable(checked, role = Role.Checkbox) {
-                                selected = if (it) selected + groupIds else selected - groupIds
+                            .triStateToggleable(check, role = Role.Checkbox) {
+                                selected = if (check == ToggleableState.On) selected - groupIds else selected + groupIds
                             }, verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked, null)
+                            TriStateCheckbox(check, null)
                             Spacer(Modifier.width(10.dp))
-                            Text(group, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                            Text(group.ifEmpty { stringResource(R.string.remaining) },
+                                color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                         }
                     }
                     lamps.forEach { lamp ->
                         val checked = lamp.id in selected
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        Row(Modifier.fillMaxWidth().padding(start = if (grouped) 20.dp else 0.dp).heightIn(min = 48.dp)
                             .toggleable(checked, role = Role.Checkbox) {
                                 selected = if (it) selected + lamp.id else selected - lamp.id
                             }, verticalAlignment = Alignment.CenterVertically) {
