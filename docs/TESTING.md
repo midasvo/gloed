@@ -1,4 +1,4 @@
-# Household beta checklist
+# Household controls checklist
 
 Record the build commit, Android versions, Home Assistant version and a pass, fail or blocked result for each row. Use demo fixtures first. Agree on the test lamps and time before a live run.
 
@@ -12,7 +12,7 @@ Record the build commit, Android versions, Home Assistant version and a pass, fa
 | All off | Cancelling does nothing. Confirming affects only configured targets. |
 | Wi-Fi loss during a command | Pending state clears. Reconnection refreshes state without repeating actions. |
 | Server restart and app restart | Rooms survive. Old states are marked stale until synchronization. |
-| Account removal | Tokens and account-specific state are cleared. |
+| Account removal | Tokens are cleared. Local layout preferences stay scoped to the server and user until app data is cleared. |
 | Accessibility | TalkBack announces each control and state. Large text fits a narrow phone. |
 
 For a local latency check, record tap-to-feedback and tap-to-confirmed-state separately over ten toggles. Report median and worst case, including any timeouts. Do not include production logs. Restore the original lamp settings after the test.
