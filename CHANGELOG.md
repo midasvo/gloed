@@ -1,6 +1,6 @@
 # Gloed releases
 
-## [0.1.0](https://github.com/midasvo/gloed/releases/tag/v0.1.0) · 14 December 2026
+## [0.1.0](https://github.com/midasvo/gloed/releases/tag/v0.1.0) · 15 December 2026
 
 First stable release for Android 8 and newer. The interface is in Dutch.
 
